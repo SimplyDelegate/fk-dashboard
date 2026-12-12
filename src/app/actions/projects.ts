@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/dal";
 import { describeDbError, type ActionState } from "@/lib/action-state";
-import { checkbox, isoDate, requiredText, text, uuid } from "@/lib/form";
+import { checkbox, isoDate, text, uuid } from "@/lib/form";
 import { isProjectStatus } from "@/lib/labels";
 import { parseEuroToCents } from "@/lib/money";
 
@@ -12,13 +12,11 @@ export async function saveProject(_prev: ActionState, formData: FormData): Promi
   const { supabase } = await requireMember();
 
   const id = uuid(formData, "id");
-  const name = requiredText(formData, "name");
+  const name = text(formData, "name");
   const companyId = uuid(formData, "company_id");
   const status = formData.get("status");
   const valueCents = parseEuroToCents(text(formData, "value") ?? "");
 
-  if (!name) return { error: "Bitte einen Projektnamen angeben." };
-  if (!companyId) return { error: "Bitte eine Firma auswählen." };
   if (!isProjectStatus(status)) return { error: "Ungültiger Status." };
   if (Number.isNaN(valueCents)) return { error: "Auftragswert bitte als Betrag angeben, z. B. 4.500 oder 4500,00." };
 

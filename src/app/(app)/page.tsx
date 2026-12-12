@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DashboardView, type WorkItem } from "@/components/dashboard-view";
 import { requireMember } from "@/lib/dal";
+import { projectTitle } from "@/lib/labels";
 import { addDays, monthInfo, monthKeyOf, remainingDays, todayIso } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Übersicht" };
@@ -79,7 +80,7 @@ async function Dashboard() {
       key: `p-${p.id}`,
       href: `/projekte/${p.id}`,
       kind: "Projekt" as const,
-      title: p.name,
+      title: projectTitle(p.name),
       context: p.company?.name ?? null,
       nextStep: p.next_step,
       due: p.next_step_due,
@@ -104,7 +105,7 @@ async function Dashboard() {
       key: `p-${p.id}`,
       href: `/projekte/${p.id}`,
       kind: "Projekt" as const,
-      title: p.name,
+      title: projectTitle(p.name),
       context: p.company?.name ?? null,
       nextStep: p.next_step,
       due: p.next_step_due,

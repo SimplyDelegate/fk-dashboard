@@ -8,7 +8,7 @@ import { DeleteButton } from "@/components/delete-button";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { getMembers, requireMember } from "@/lib/dal";
 import { formatDate } from "@/lib/dates";
-import { COMPANY_STATUS_LABEL, PROJECT_STATUS_LABEL } from "@/lib/labels";
+import { COMPANY_STATUS_LABEL, PROJECT_STATUS_LABEL, projectTitle } from "@/lib/labels";
 import { formatEuro } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Firma" };
@@ -72,7 +72,7 @@ async function CompanyDetail({ params }: { params: PageProps<"/firmen/[id]">["pa
             <ul className="divide-y divide-line">
               {projects.data.map((p) => (
                 <li key={p.id} className="flex items-baseline justify-between gap-4 py-3">
-                  <Link href={`/projekte/${p.id}`} className="hover:underline">{p.name}</Link>
+                  <Link href={`/projekte/${p.id}`} className="hover:underline">{projectTitle(p.name)}</Link>
                   <span className="text-xs text-muted">{PROJECT_STATUS_LABEL[p.status]}</span>
                 </li>
               ))}

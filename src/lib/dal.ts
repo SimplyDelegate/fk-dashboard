@@ -52,7 +52,7 @@ export async function getCompanyOptions(): Promise<CompanyOption[]> {
   return data;
 }
 
-export type ProjectOption = { id: string; name: string; company_id: string };
+export type ProjectOption = { id: string; name: string | null; company_id: string | null };
 
 export async function getProjectOptions(): Promise<ProjectOption[]> {
   const { supabase } = await requireMember();

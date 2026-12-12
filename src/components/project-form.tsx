@@ -11,8 +11,8 @@ import { SubmitButton } from "./submit-button";
 
 export type ProjectFormValues = {
   id: string;
-  name: string;
-  company_id: string;
+  name: string | null;
+  company_id: string | null;
   status: ProjectStatus;
   owner_id: string | null;
   deadline: string | null;
@@ -43,13 +43,13 @@ export function ProjectForm({
 
       <div className="field md:col-span-2">
         <label htmlFor="name" className="label">Projektname</label>
-        <input id="name" name="name" required className="input font-display text-3xl" defaultValue={project?.name} />
+        <input id="name" name="name" className="input font-display text-3xl" defaultValue={project?.name ?? ""} placeholder="Ohne Titel" />
       </div>
 
       <div className="field">
         <label htmlFor="company_id" className="label">Firma</label>
-        <select id="company_id" name="company_id" required className="input" defaultValue={project?.company_id ?? defaultCompanyId ?? ""}>
-          <option value="" disabled>Bitte wählen</option>
+        <select id="company_id" name="company_id" className="input" defaultValue={project ? (project.company_id ?? "") : (defaultCompanyId ?? "")}>
+          <option value="">Keine Firma</option>
           {companies.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}

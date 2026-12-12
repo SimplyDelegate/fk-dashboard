@@ -44,7 +44,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/projekte/[id]">["
   const { company, ...values } = project.data;
   // Keep the current company selectable even if it has become inactive.
   const companyOptions =
-    company && !companies.some((c) => c.id === values.company_id)
+    company && values.company_id && !companies.some((c) => c.id === values.company_id)
       ? [...companies, { id: values.company_id, name: company.name }]
       : companies;
 
@@ -53,7 +53,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/projekte/[id]">["
       <div className="border-b border-ink pb-4">
         <p className="eyebrow">
           <Link href="/projekte" className="hover:text-ink">Projekte</Link>
-          {company ? (
+          {company && values.company_id ? (
             <>
               {" / "}
               <Link href={`/firmen/${values.company_id}`} className="hover:text-ink">{company.name}</Link>

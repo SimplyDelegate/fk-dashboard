@@ -139,12 +139,12 @@ export type Database = {
       };
       projects: {
         Row: {
-          company_id: string;
+          company_id: string | null;
           created_at: string;
           deadline: string | null;
           id: string;
           is_focus: boolean;
-          name: string;
+          name: string | null;
           next_step: string | null;
           next_step_due: string | null;
           owner_id: string | null;
@@ -154,12 +154,12 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          company_id: string;
+          company_id?: string | null;
           created_at?: string;
           deadline?: string | null;
           id?: string;
           is_focus?: boolean;
-          name: string;
+          name?: string | null;
           next_step?: string | null;
           next_step_due?: string | null;
           owner_id?: string | null;
@@ -168,12 +168,12 @@ export type Database = {
           value_cents?: number | null;
         };
         Update: {
-          company_id?: string;
+          company_id?: string | null;
           created_at?: string;
           deadline?: string | null;
           id?: string;
           is_focus?: boolean;
-          name?: string;
+          name?: string | null;
           next_step?: string | null;
           next_step_due?: string | null;
           owner_id?: string | null;

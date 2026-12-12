@@ -9,6 +9,7 @@ import { PaymentForm } from "@/components/payment-form";
 import { getCompanyOptions, getProjectOptions, requireMember } from "@/lib/dal";
 import { formatDate, isMonthKey, monthInfo, monthKeyOf, shiftMonth, todayIso } from "@/lib/dates";
 import { formatEuro } from "@/lib/money";
+import { projectTitle } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Umsatz" };
 
@@ -87,7 +88,7 @@ async function Revenue({ searchParams }: { searchParams: PageProps<"/umsatz">["s
                 <span className="min-w-0">
                   {p.company ? <Link href={`/firmen/${p.company.id}`} className="font-medium hover:underline">{p.company.name}</Link> : null}
                   <span className="block truncate text-sm text-ink-soft">
-                    {[p.project?.name, p.note].filter(Boolean).join(" · ")}
+                    {[p.project ? projectTitle(p.project.name) : null, p.note].filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <span className="tabular">{formatEuro(p.amount_cents, true)}</span>

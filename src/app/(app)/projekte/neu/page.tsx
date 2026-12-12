@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { PageHeader } from "@/components/page-header";
@@ -28,15 +27,6 @@ async function NewProject({ searchParams }: { searchParams: PageProps<"/projekte
     getCompanyOptions(),
     searchParams,
   ]);
-
-  if (companies.length === 0) {
-    return (
-      <p className="text-ink-soft">
-        Ein Projekt gehört immer zu einer Firma.{" "}
-        <Link href="/firmen/neu" className="link">Zuerst eine Firma anlegen</Link>
-      </p>
-    );
-  }
 
   const defaultCompanyId = typeof firma === "string" && companies.some((c) => c.id === firma) ? firma : undefined;
 

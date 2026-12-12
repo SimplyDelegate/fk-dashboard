@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { addPayment } from "@/app/actions/revenue";
 import { initialActionState } from "@/lib/action-state";
+import { projectTitle } from "@/lib/labels";
 import type { CompanyOption, ProjectOption } from "@/lib/dal";
 import { FormError } from "./form-error";
 import { SubmitButton } from "./submit-button";
@@ -44,7 +45,7 @@ export function PaymentForm({
         <select id="project_id" name="project_id" className="input" disabled={companyProjects.length === 0} defaultValue="">
           <option value="">Kein Projekt</option>
           {companyProjects.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
+            <option key={p.id} value={p.id}>{projectTitle(p.name)}</option>
           ))}
         </select>
       </div>

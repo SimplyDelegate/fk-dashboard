@@ -8,7 +8,7 @@ import { ListSkeleton } from "@/components/list-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { requireMember } from "@/lib/dal";
 import { formatDate, todayIso } from "@/lib/dates";
-import { PROJECT_STATUS_LABEL, type ProjectStatus } from "@/lib/labels";
+import { PROJECT_STATUS_LABEL, projectTitle, type ProjectStatus } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Projekte" };
 
@@ -77,11 +77,11 @@ async function ProjectList({ searchParams }: { searchParams: PageProps<"/projekt
                   <td className="py-3.5 pr-4">
                     <Link href={`/projekte/${p.id}`} className="flex items-center gap-2 font-medium hover:underline">
                       {p.is_focus ? <FocusMark /> : null}
-                      {p.name}
+                      {projectTitle(p.name)}
                     </Link>
                   </td>
                   <td className="py-3.5 pr-4 text-sm">
-                    {p.company ? <Link href={`/firmen/${p.company.id}`} className="text-ink-soft hover:underline">{p.company.name}</Link> : null}
+                    {p.company ? <Link href={`/firmen/${p.company.id}`} className="text-ink-soft hover:underline">{p.company.name}</Link> : <span className="text-muted">–</span>}
                   </td>
                   <td className="py-3.5 pr-4 text-sm text-ink-soft">{PROJECT_STATUS_LABEL[p.status]}</td>
                   <td className="py-3.5 pr-4 text-sm text-ink-soft">{p.next_step ?? <span className="text-muted">–</span>}</td>

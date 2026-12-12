@@ -16,6 +16,11 @@ export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
   done: "Fertig",
 };
 
+/** Display name for projects created without a title. */
+export function projectTitle(name: string | null): string {
+  return name ?? "Ohne Titel";
+}
+
 export const COMPANY_STATUSES = Object.keys(COMPANY_STATUS_LABEL) as CompanyStatus[];
 export const PROJECT_STATUSES = Object.keys(PROJECT_STATUS_LABEL) as ProjectStatus[];
 
