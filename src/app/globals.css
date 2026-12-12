@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design idea: "Monatsbogen" — the dashboard reads like a monthly ledger sheet.
+ * Warm paper, black ink, a single signal colour reserved for focus and overdue.
+ */
+@theme {
+  --color-paper: #f3f0e8;
+  --color-sheet: #fbfaf6;
+  --color-ink: #151413;
+  --color-ink-soft: #4a4744;
+  --color-muted: #8a857d;
+  --color-line: #d9d3c7;
+  --color-signal: #d6431c;
+  --color-signal-soft: #f6dfd5;
+  --color-ok: #2f6b4f;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-feature-settings: "ss01", "cv11";
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  ::selection {
+    background: var(--color-signal-soft);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility eyebrow {
+  @apply text-[0.6875rem] font-medium tracking-[0.14em] text-muted uppercase;
+}
+
+@utility field {
+  @apply flex flex-col gap-1.5;
+}
+
+@utility label {
+  @apply text-sm font-medium text-ink-soft;
+}
+
+@utility input {
+  @apply w-full rounded-none border-0 border-b border-line bg-transparent px-0 py-2 text-base text-ink transition-colors placeholder:text-muted/70 hover:border-ink-soft focus:border-ink focus:shadow-[0_1px_0_0_var(--color-ink)] focus:outline-none;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-ink text-sheet hover:bg-ink-soft;
+}
+
+@utility btn-quiet {
+  @apply btn border border-line text-ink hover:border-ink;
+}
+
+@utility btn-danger {
+  @apply btn text-signal hover:bg-signal-soft;
+}
+
+@utility link {
+  @apply underline decoration-line underline-offset-4 transition-colors hover:decoration-ink;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }
