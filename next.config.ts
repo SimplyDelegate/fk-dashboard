@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components / Partial Prefetching are disabled: every page here is
+  // per-user and dynamic, and OpenNext on Cloudflare does not fully support them yet.
   turbopack: {
     rules: {
       "*.css": {

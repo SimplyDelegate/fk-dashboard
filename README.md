@@ -1,7 +1,7 @@
 # Fuchs & Kien – internes Dashboard
 
 Schlankes internes Tool für Firmen (Leads und Kunden), Projekte, Prioritäten und Umsatz.
-Stack: Next.js 16 (App Router, Cache Components), TypeScript strict, Tailwind CSS 4, Supabase (Postgres, Auth mit Google).
+Stack: Next.js 16 (App Router), TypeScript strict, Tailwind CSS 4, Supabase (Postgres, Auth mit Google), Hosting auf Cloudflare Workers via OpenNext.
 
 ## Einrichtung (einmalig, ca. 30 Minuten)
 
@@ -26,8 +26,15 @@ npm install
 npm run dev
 ```
 
-### 4. Deployment (Vercel)
-Repository importieren, dieselben drei Umgebungsvariablen setzen und `NEXT_PUBLIC_SITE_URL` auf die Produktions-URL stellen.
+### 4. Deployment (Cloudflare Workers)
+1. Cloudflare Dashboard → **Workers & Pages → Create → Import a repository** → `SimplyDelegate/fk-dashboard`.
+2. Build command: `npx opennextjs-cloudflare build`, Deploy command: `npx opennextjs-cloudflare deploy`.
+3. Unter **Build variables** `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` setzen (werden beim Build eingebettet).
+4. Nach dem ersten Deploy die `*.workers.dev`-URL in Supabase als Site URL und `<url>/auth/callback` als Redirect URL eintragen.
+
+Lokal im Workers-Runtime testen: `npm run preview`.
+
+Hinweis: Next.js 16 „Proxy“ läuft auf Cloudflare über die als experimentell markierte Node-Middleware-Unterstützung von OpenNext. Cache Components sind deshalb bewusst deaktiviert.
 
 ## Logik, die man kennen sollte
 - **Lead → Kunde:** Status auf „Kunde“ setzen. Das Datum wird automatisch als `customer_since` gespeichert und zählt für „Neue Kunden“ im Monat.
