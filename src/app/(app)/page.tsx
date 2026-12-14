@@ -24,7 +24,7 @@ async function Dashboard() {
   const remaining = remainingDays(today);
   const horizon = addDays(today, 7);
 
-  const [settings, payments, newCustomers, focusCompanies, focusProjects, dueCompanies, dueProjects] =
+  const [settings, payments, newCustomers, focusCompanies, focusProjects, dueCompanies, dueProjects, dueTasks] =
     await Promise.all([
       supabase.from("settings").select("monthly_revenue_goal_cents").eq("id", 1).single(),
       supabase.from("payments").select("amount_cents").gte("paid_on", month.start).lte("paid_on", month.end),
@@ -53,9 +53,14 @@ async function Dashboard() {
         .eq("is_focus", false)
         .neq("status", "done")
         .lte("next_step_due", horizon),
+      supabase
+        .from("tasks")
+        .select("id, title, due_on, project:projects(id, name), owner:members(name)")
+        .is("done_at", null)
+        .lte("due_on", horizon),
     ]);
 
-  for (const result of [settings, payments, newCustomers, focusCompanies, focusProjects, dueCompanies, dueProjects]) {
+  for (const result of [settings, payments, newCustomers, focusCompanies, focusProjects, dueCompanies, dueProjects, dueTasks]) {
     if (result.error) throw result.error;
   }
 
@@ -110,6 +115,17 @@ async function Dashboard() {
       nextStep: p.next_step,
       due: p.next_step_due,
       owner: p.owner?.name ?? null,
+      isFocus: false,
+    })),
+    ...(dueTasks.data ?? []).map((t) => ({
+      key: `t-${t.id}`,
+      href: t.project ? `/projekte/${t.project.id}` : "/aufgaben",
+      kind: "Aufgabe" as const,
+      title: t.title,
+      context: t.project ? projectTitle(t.project.name) : null,
+      nextStep: null,
+      due: t.due_on,
+      owner: t.owner?.name ?? null,
       isFocus: false,
     })),
   ].sort(byDue);

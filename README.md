@@ -7,7 +7,7 @@ Stack: Next.js 16 (App Router), TypeScript strict, Tailwind CSS 4, Supabase (Pos
 
 ### 1. Supabase-Projekt
 1. Auf supabase.com ein Projekt anlegen (Region Frankfurt, `eu-central-1`).
-2. Im SQL-Editor `supabase/migrations/0001_init.sql` ausführen.
+2. Im SQL-Editor alle Dateien aus `supabase/migrations/` der Reihe nach ausführen (`0001_…`, `0002_…`, `0003_…`).
 3. In `supabase/seed_members.sql` die beiden echten Google-E-Mail-Adressen eintragen und ausführen.
    Nur diese Konten kommen rein, alle anderen landen auf „Kein Zugriff“. Durchgesetzt wird das per Row Level Security in der Datenbank.
 
@@ -39,6 +39,7 @@ Hinweis: Next.js 16 „Proxy“ läuft auf Cloudflare über die als experimentel
 ## Logik, die man kennen sollte
 - **Lead → Kunde:** Status auf „Kunde“ setzen. Das Datum wird automatisch als `customer_since` gespeichert und zählt für „Neue Kunden“ im Monat.
 - **Fokus:** maximal 3 Einträge (Firmen und Projekte zusammen) pro Person. Die Datenbank erzwingt das. Fertige Projekte und inaktive Firmen fallen automatisch aus dem Fokus.
+- **Aufgaben:** einfache To-dos, optional einem Projekt und einer Person zugeordnet. Offene Aufgaben mit Fälligkeit in den nächsten 7 Tagen erscheinen in der Übersicht unter „Fällig“. Wird ein Projekt gelöscht, bleiben seine Aufgaben als „Ohne Projekt“ erhalten.
 - **Umsatz:** Summe der eingetragenen Zahlungen im Monat. Die Tabelle `payments` lässt sich später 1:1 aus Stripe befüllen.
 - **Zeitzone:** Alle Datumswerte gelten für Europe/Berlin. Feiertage werden bei den Werktagen nicht berücksichtigt.
 

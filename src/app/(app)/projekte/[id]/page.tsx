@@ -6,7 +6,10 @@ import { deleteProject } from "@/app/actions/projects";
 import { DeleteButton } from "@/components/delete-button";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { ProjectForm } from "@/components/project-form";
-import { getCompanyOptions, getMembers, requireMember } from "@/lib/dal";
+import { TaskComposer } from "@/components/task-composer";
+import { TaskItem } from "@/components/task-item";
+import { getCompanyOptions, getMembers, getTaskProjectOptions, getTasks, requireMember } from "@/lib/dal";
+import { todayIso } from "@/lib/dates";
 import { PROJECT_STATUS_LABEL } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Projekt" };
@@ -28,7 +31,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/projekte/[id]">["
   if (!UUID.test(id)) notFound();
 
   const { supabase, member } = await requireMember();
-  const [project, members, companies] = await Promise.all([
+  const [project, members, companies, openTasks, doneTasks, taskProjects] = await Promise.all([
     supabase
       .from("projects")
       .select("id, name, company_id, status, owner_id, deadline, next_step, next_step_due, is_focus, value_cents, company:companies(name, status)")
@@ -36,12 +39,16 @@ async function ProjectDetail({ params }: { params: PageProps<"/projekte/[id]">["
       .maybeSingle(),
     getMembers(),
     getCompanyOptions(),
+    getTasks({ done: false, projectId: id }),
+    getTasks({ done: true, projectId: id, limit: 5 }),
+    getTaskProjectOptions(),
   ]);
 
   if (project.error) throw project.error;
   if (!project.data) notFound();
 
   const { company, ...values } = project.data;
+  const today = todayIso();
   // Keep the current company selectable even if it has become inactive.
   const companyOptions =
     company && values.company_id && !companies.some((c) => c.id === values.company_id)
@@ -63,6 +70,38 @@ async function ProjectDetail({ params }: { params: PageProps<"/projekte/[id]">["
           {PROJECT_STATUS_LABEL[values.status]}
         </p>
       </div>
+      <section aria-labelledby="aufgaben-title" className="mt-10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="aufgaben-title" className="font-display text-3xl">Aufgaben</h2>
+          <Link href={`/aufgaben?projekt=${values.id}`} className="text-sm text-muted hover:text-ink">
+            Alle Aufgaben des Projekts
+          </Link>
+        </div>
+        <div className="mt-3">
+          <TaskComposer projects={taskProjects} members={members} defaultOwnerId={member.id} fixedProjectId={values.id} />
+        </div>
+        {openTasks.length === 0 ? (
+          <p className="py-4 text-sm text-ink-soft">Keine offenen Aufgaben.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {openTasks.map((task) => (
+              <TaskItem key={task.id} task={task} today={today} projects={taskProjects} members={members} />
+            ))}
+          </ul>
+        )}
+        {doneTasks.length > 0 ? (
+          <details className="mt-2 border-t border-line pt-3">
+            <summary className="cursor-pointer text-sm text-muted hover:text-ink">Zuletzt erledigt</summary>
+            <ul className="divide-y divide-line">
+              {doneTasks.map((task) => (
+                <TaskItem key={task.id} task={task} today={today} projects={taskProjects} members={members} />
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </section>
+
+      <h2 className="eyebrow mt-16 border-b border-line pb-2">Projektdaten</h2>
       <div className="mt-8">
         <ProjectForm project={values} companies={companyOptions} members={members} defaultOwnerId={member.id} />
       </div>

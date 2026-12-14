@@ -63,3 +63,60 @@ export async function getProjectOptions(): Promise<ProjectOption[]> {
   if (error) throw error;
   return data;
 }
+
+export type Task = {
+  id: string;
+  title: string;
+  project_id: string | null;
+  owner_id: string | null;
+  due_on: string | null;
+  done_at: string | null;
+  project: { id: string; name: string | null; company: { name: string } | null } | null;
+  owner: { name: string } | null;
+};
+
+const TASK_COLUMNS =
+  "id, title, project_id, owner_id, due_on, done_at, project:projects(id, name, company:companies(name)), owner:members(name)";
+
+/** Open tasks first by due date (undated last); done tasks most recent first. */
+export async function getTasks({
+  done,
+  projectId,
+  ownerId,
+  limit,
+}: {
+  done: boolean;
+  projectId?: string;
+  ownerId?: string;
+  limit?: number;
+}): Promise<Task[]> {
+  const { supabase } = await requireMember();
+  let query = supabase.from("tasks").select(TASK_COLUMNS);
+  query = done ? query.not("done_at", "is", null) : query.is("done_at", null);
+  if (projectId) query = query.eq("project_id", projectId);
+  if (ownerId) query = query.eq("owner_id", ownerId);
+  query = done
+    ? query.order("done_at", { ascending: false })
+    : query.order("due_on", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true });
+  if (limit) query = query.limit(limit);
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+export type TaskProjectOption = { id: string; label: string };
+
+/** Projects a task can be assigned to: everything not done, labelled with its company. */
+export async function getTaskProjectOptions(): Promise<TaskProjectOption[]> {
+  const { supabase } = await requireMember();
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, company:companies(name)")
+    .neq("status", "done")
+    .order("name");
+  if (error) throw error;
+  return data
+    .map((p) => ({ id: p.id, label: [p.name ?? "Ohne Titel", p.company?.name].filter(Boolean).join(" · ") }))
+    .sort((a, b) => a.label.localeCompare(b.label, "de"));
+}
