@@ -8,7 +8,7 @@ import { formatEuro } from "@/lib/money";
 export type WorkItem = {
   key: string;
   href: string;
-  kind: "Firma" | "Projekt";
+  kind: "Firma" | "Projekt" | "Aufgabe";
   title: string;
   context: string | null;
   nextStep: string | null;
@@ -160,7 +160,7 @@ function WorkList({
                   <DueDate due={item.due} today={today} />
                 </span>
                 <span className="text-sm text-ink-soft">
-                  {item.nextStep ?? <span className="text-muted">Kein nächster Schritt</span>}
+                  {item.nextStep ?? (item.kind === "Aufgabe" ? null : <span className="text-muted">Kein nächster Schritt</span>)}
                 </span>
                 <span className="text-right text-xs text-muted">
                   {[item.kind, item.context, item.owner].filter(Boolean).join(" · ")}
