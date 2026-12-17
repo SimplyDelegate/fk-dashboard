@@ -132,3 +132,29 @@ const fullDate = new Intl.DateTimeFormat("de-DE", {
 export function formatDate(iso: string): string {
   return fullDate.format(isoToUtcDate(iso));
 }
+
+/** Whole calendar days from `from` to `to` (negative when `to` lies in the past). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((isoToUtcDate(to).getTime() - isoToUtcDate(from).getTime()) / 86_400_000);
+}
+
+const weekdayDate = new Intl.DateTimeFormat("de-DE", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+const weekdayDateWithYear = new Intl.DateTimeFormat("de-DE", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "Mi., 24. Dez." – the year is only shown when it differs from today's. */
+export function formatWeekdayDate(iso: string, today: string): string {
+  const formatter = iso.slice(0, 4) === today.slice(0, 4) ? weekdayDate : weekdayDateWithYear;
+  return formatter.format(isoToUtcDate(iso));
+}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DashboardView, type WorkItem } from "@/components/dashboard-view";
-import { requireMember } from "@/lib/dal";
+import { DeadlineBoard } from "@/components/deadline-board";
+import { getMembers, getOpenDeadlines, requireMember } from "@/lib/dal";
 import { projectTitle } from "@/lib/labels";
 import { addDays, monthInfo, monthKeyOf, remainingDays, todayIso } from "@/lib/dates";
 
@@ -23,6 +24,8 @@ async function Dashboard() {
   const month = monthInfo(monthKeyOf(today), today);
   const remaining = remainingDays(today);
   const horizon = addDays(today, 7);
+  // Started first so it runs in parallel with the KPI queries below.
+  const deadlineData = Promise.all([getOpenDeadlines(), getMembers()]);
 
   const [settings, payments, newCustomers, focusCompanies, focusProjects, dueCompanies, dueProjects, dueTasks] =
     await Promise.all([
@@ -59,6 +62,8 @@ async function Dashboard() {
         .is("done_at", null)
         .lte("due_on", horizon),
     ]);
+
+  const [deadlines, members] = await deadlineData;
 
   for (const result of [settings, payments, newCustomers, focusCompanies, focusProjects, dueCompanies, dueProjects, dueTasks]) {
     if (result.error) throw result.error;
@@ -142,6 +147,7 @@ async function Dashboard() {
       remaining={remaining}
       focusItems={focusItems}
       dueItems={dueItems}
+      deadlines={<DeadlineBoard deadlines={deadlines} today={today} members={members} />}
     />
   );
 }

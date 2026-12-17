@@ -120,3 +120,27 @@ export async function getTaskProjectOptions(): Promise<TaskProjectOption[]> {
     .map((p) => ({ id: p.id, label: [p.name ?? "Ohne Titel", p.company?.name].filter(Boolean).join(" · ") }))
     .sort((a, b) => a.label.localeCompare(b.label, "de"));
 }
+
+export type Deadline = {
+  id: string;
+  title: string;
+  due_on: string;
+  /** HH:MM:SS from Postgres, or null for "all day". */
+  due_time: string | null;
+  owner_id: string | null;
+  owner: { name: string } | null;
+};
+
+/** Open deadlines, soonest first (overdue ones lead); all-day entries before timed ones on the same day. */
+export async function getOpenDeadlines(): Promise<Deadline[]> {
+  const { supabase } = await requireMember();
+  const { data, error } = await supabase
+    .from("deadlines")
+    .select("id, title, due_on, due_time, owner_id, owner:members(name)")
+    .is("done_at", null)
+    .order("due_on", { ascending: true })
+    .order("due_time", { ascending: true, nullsFirst: true })
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return data;
+}

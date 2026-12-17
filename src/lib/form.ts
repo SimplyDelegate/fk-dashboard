@@ -37,3 +37,11 @@ export function httpUrl(formData: FormData, key: string): string | null | "inval
     return "invalid";
   }
 }
+
+/** Time of day from an <input type="time">, normalized to HH:MM. */
+export function timeOfDay(formData: FormData, key: string): string | null {
+  const value = text(formData, key);
+  if (!value) return null;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/.exec(value);
+  return match ? `${match[1]}:${match[2]}` : null;
+}
