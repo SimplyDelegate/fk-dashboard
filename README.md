@@ -7,7 +7,7 @@ Stack: Next.js 16 (App Router), TypeScript strict, Tailwind CSS 4, Supabase (Pos
 
 ### 1. Supabase-Projekt
 1. Auf supabase.com ein Projekt anlegen (Region Frankfurt, `eu-central-1`).
-2. Im SQL-Editor alle Dateien aus `supabase/migrations/` der Reihe nach ausführen (`0001_…` bis `0005_crm.sql`).
+2. Im SQL-Editor alle Dateien aus `supabase/migrations/` der Reihe nach ausführen (`0001_…` bis `0006_lead_groups.sql`).
 3. In `supabase/seed_members.sql` die beiden echten Google-E-Mail-Adressen eintragen und ausführen.
    Nur diese Konten kommen rein, alle anderen landen auf „Kein Zugriff“. Durchgesetzt wird das per Row Level Security in der Datenbank.
 

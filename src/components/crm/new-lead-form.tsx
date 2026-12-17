@@ -5,13 +5,24 @@ import { createLead } from "@/app/actions/leads";
 import { FormError } from "@/components/form-error";
 import { SubmitButton } from "@/components/submit-button";
 import { initialActionState } from "@/lib/action-state";
-import { LEAD_CHANNELS, LEAD_CHANNEL_LABEL, NEXT_STEP_KIND_LABEL, PRIORITIES, type NextStepKind } from "@/lib/crm";
+import { NEXT_STEP_KIND_LABEL, PRIORITIES, type LeadGroup, type NextStepKind } from "@/lib/crm";
 import type { Member } from "@/lib/dal";
 import { InspectorGroup, InspectorRow, rowInput } from "./inspector";
 
 /** Short form: what you need to call someone. Everything else later in the window. */
-export function NewLeadForm({ members, defaultOwnerId, returnTo }: { members: Member[]; defaultOwnerId: string; returnTo: string }) {
-  const channel = returnTo === "/firmen/anrufe" ? "phone" : returnTo === "/firmen/e-rechnung" ? "mail" : "";
+export function NewLeadForm({
+  members,
+  groups,
+  defaultOwnerId,
+  returnTo,
+}: {
+  members: Member[];
+  groups: LeadGroup[];
+  defaultOwnerId: string;
+  returnTo: string;
+}) {
+  // Created from a group's page, the lead lands in that group.
+  const group = groups.find((g) => returnTo === `/leads/${g.slug}`) ?? null;
   const [state, formAction] = useActionState(createLead, initialActionState);
   const kinds = Object.keys(NEXT_STEP_KIND_LABEL) as NextStepKind[];
 
@@ -74,11 +85,11 @@ export function NewLeadForm({ members, defaultOwnerId, returnTo }: { members: Me
             ))}
           </select>
         </InspectorRow>
-        <InspectorRow label="Bereich" htmlFor="new-channel">
-          <select id="new-channel" name="channel" defaultValue={channel} className={rowInput}>
-            <option value="">Keiner</option>
-            {LEAD_CHANNELS.map((c) => (
-              <option key={c} value={c}>{LEAD_CHANNEL_LABEL[c]}</option>
+        <InspectorRow label="Gruppe" htmlFor="new-group">
+          <select id="new-group" name="group_id" defaultValue={group?.id ?? ""} className={rowInput}>
+            <option value="">Keine</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>{g.name}</option>
             ))}
           </select>
         </InspectorRow>
@@ -90,7 +101,7 @@ export function NewLeadForm({ members, defaultOwnerId, returnTo }: { members: Me
       <InspectorGroup title="Nächster Schritt">
         <InspectorRow label="Was" htmlFor="new-next">
           <div className="flex gap-1.5">
-            <select name="next_step_kind" aria-label="Art" defaultValue={channel === "phone" ? "call" : ""} className={`${rowInput} w-28 shrink-0`}>
+            <select name="next_step_kind" aria-label="Art" defaultValue={group?.kind === "call" ? "call" : ""} className={`${rowInput} w-28 shrink-0`}>
               <option value="">Art …</option>
               {kinds.map((k) => (
                 <option key={k} value={k}>{NEXT_STEP_KIND_LABEL[k]}</option>

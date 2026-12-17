@@ -5,7 +5,7 @@ import { updateLead } from "@/app/actions/leads";
 import { FormError } from "@/components/form-error";
 import { SubmitButton } from "@/components/submit-button";
 import { initialActionState, type ActionState } from "@/lib/action-state";
-import { LEAD_CHANNELS, LEAD_CHANNEL_LABEL, NEXT_STEP_KIND_LABEL, PRIORITIES, type NextStepKind } from "@/lib/crm";
+import { NEXT_STEP_KIND_LABEL, PRIORITIES, type LeadGroup, type NextStepKind } from "@/lib/crm";
 import { COMPANY_STATUSES, COMPANY_STATUS_LABEL } from "@/lib/labels";
 import type { Member } from "@/lib/dal";
 import type { LeadDetail } from "@/lib/leads";
@@ -13,7 +13,7 @@ import { InspectorGroup, InspectorRow, rowInput } from "./inspector";
 
 type SaveState = ActionState & { at?: number };
 
-export function LeadForm({ lead, members }: { lead: LeadDetail; members: Member[] }) {
+export function LeadForm({ lead, members, groups }: { lead: LeadDetail; members: Member[]; groups: LeadGroup[] }) {
   const [state, formAction] = useActionState(async (prev: SaveState, formData: FormData): Promise<SaveState> => {
     const result = await updateLead(prev, formData);
     return { ...result, at: result.error ? undefined : Date.now() };
@@ -116,11 +116,11 @@ export function LeadForm({ lead, members }: { lead: LeadDetail; members: Member[
         <InspectorRow label="Größe" htmlFor={field("size_hint")}>
           <input id={field("size_hint")} name="size_hint" defaultValue={lead.size_hint ?? ""} placeholder="z. B. 2 GF, seit 1950" className={rowInput} />
         </InspectorRow>
-        <InspectorRow label="Bereich" htmlFor={field("channel")}>
-          <select id={field("channel")} name="channel" defaultValue={lead.channel ?? ""} className={rowInput}>
-            <option value="">Keiner</option>
-            {LEAD_CHANNELS.map((c) => (
-              <option key={c} value={c}>{LEAD_CHANNEL_LABEL[c]}</option>
+        <InspectorRow label="Gruppe" htmlFor={field("group_id")}>
+          <select id={field("group_id")} name="group_id" defaultValue={lead.group_id ?? ""} className={rowInput}>
+            <option value="">Keine</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>{g.name}</option>
             ))}
           </select>
         </InspectorRow>

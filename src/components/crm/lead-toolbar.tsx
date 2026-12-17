@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { SearchIcon } from "@/components/icons";
-import { LEAD_CHANNELS, LEAD_CHANNEL_LABEL, LEAD_STAGES, LEAD_STAGE_LABEL, PRIORITIES } from "@/lib/crm";
+import { LEAD_STAGES, LEAD_STAGE_LABEL, PRIORITIES } from "@/lib/crm";
 
 type Option = { value: string; label: string };
 
@@ -11,7 +11,7 @@ type Option = { value: string; label: string };
  * Search field and filter pop-ups above the list. Every change is written to
  * the URL, so a filtered view can be bookmarked and the back button works.
  */
-export function LeadToolbar({ industries, channelFilter, members }: { industries: string[]; channelFilter: boolean; members: Option[] }) {
+export function LeadToolbar({ industries, groups, members }: { industries: string[]; groups: Option[] | null; members: Option[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -55,9 +55,7 @@ export function LeadToolbar({ industries, channelFilter, members }: { industries
   }, []);
 
   const filters: { key: string; label: string; options: Option[] }[] = [
-    ...(channelFilter
-      ? [{ key: "kanal", label: "Bereich", options: LEAD_CHANNELS.map((c) => ({ value: c, label: LEAD_CHANNEL_LABEL[c] })) }]
-      : []),
+    ...(groups && groups.length > 0 ? [{ key: "gruppe", label: "Gruppe", options: groups }] : []),
     { key: "prio", label: "Priorität", options: PRIORITIES.map((p) => ({ value: p, label: `Prio ${p}` })) },
     { key: "stufe", label: "Stufe", options: LEAD_STAGES.map((s) => ({ value: s, label: LEAD_STAGE_LABEL[s] })) },
     { key: "gewerk", label: "Gewerk", options: industries.map((i) => ({ value: i, label: i })) },

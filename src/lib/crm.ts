@@ -120,18 +120,48 @@ export function parseStageChange(body: string | null): { from: LeadStage; to: Le
   return isLeadStage(from) && isLeadStage(to) ? { from, to } : null;
 }
 
-export type LeadChannel = Database["public"]["Enums"]["lead_channel"];
+export type LeadGroupKind = Database["public"]["Enums"]["lead_group_kind"];
 
-export const LEAD_CHANNELS: LeadChannel[] = ["phone", "mail"];
+export const LEAD_GROUP_KINDS: LeadGroupKind[] = ["call", "mail", "list"];
 
-/** The two separate lead pools, each with its own area in the app. */
-export const LEAD_CHANNEL_LABEL: Record<LeadChannel, string> = {
-  phone: "Anruf-Leads",
-  mail: "E-Rechnung",
+/** How a group's page works, as offered when creating a group. */
+export const LEAD_GROUP_KIND_LABEL: Record<LeadGroupKind, string> = {
+  call: "Anrufliste",
+  mail: "Versandliste",
+  list: "Einfache Liste",
 };
 
-export function isLeadChannel(value: unknown): value is LeadChannel {
-  return value === "phone" || value === "mail";
+export const LEAD_GROUP_KIND_HINT: Record<LeadGroupKind, string> = {
+  call: "Anrufen und Angerufen, Ergebnis per Klick",
+  mail: "Versand abhaken, Status wie im Sheet",
+  list: "Liste mit Stufen und nächstem Schritt",
+};
+
+export function isLeadGroupKind(value: unknown): value is LeadGroupKind {
+  return value === "call" || value === "mail" || value === "list";
+}
+
+export type LeadGroup = { id: string; name: string; slug: string; kind: LeadGroupKind };
+
+/** URL path of a group's page. */
+export function leadGroupPath(group: Pick<LeadGroup, "slug">): string {
+  return `/leads/${group.slug}`;
+}
+
+/** Turns a group name into its URL part ("Messe Bremen 2027" → "messe-bremen-2027"). */
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/g, "");
 }
 
 /** Text of the history entry written when a flyer goes out. */
