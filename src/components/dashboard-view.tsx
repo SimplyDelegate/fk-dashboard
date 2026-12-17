@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { DueDate } from "./due-date";
 import { FocusMark } from "./focus-mark";
 import { MonthTicks } from "./month-ticks";
@@ -28,6 +29,8 @@ export type DashboardViewProps = {
   remaining: { days: number; workdays: number };
   focusItems: WorkItem[];
   dueItems: WorkItem[];
+  /** Termine block, rendered directly under the header. */
+  deadlines: ReactNode;
 };
 
 /** Pure presentation of the dashboard. Data loading lives in the page. */
@@ -42,6 +45,7 @@ export function DashboardView({
   remaining,
   focusItems,
   dueItems,
+  deadlines,
 }: DashboardViewProps) {
   const progress = goal > 0 ? Math.min(revenue / goal, 1) : 0;
   const monthName = monthLabel.split(" ")[0];
@@ -52,6 +56,8 @@ export function DashboardView({
         <h1 className="font-display text-5xl leading-none tracking-tight">{monthLabel}</h1>
         <p className="text-ink-soft">{formatLongDate(today)}</p>
       </header>
+
+      {deadlines}
 
       <section aria-labelledby="kpi-title">
         <h2 id="kpi-title" className="sr-only">Kennzahlen {monthLabel}</h2>

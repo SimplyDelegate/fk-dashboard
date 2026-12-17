@@ -9,6 +9,48 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      deadlines: {
+        Row: {
+          created_at: string;
+          done_at: string | null;
+          due_on: string;
+          due_time: string | null;
+          id: string;
+          owner_id: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          done_at?: string | null;
+          due_on: string;
+          due_time?: string | null;
+          id?: string;
+          owner_id?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          done_at?: string | null;
+          due_on?: string;
+          due_time?: string | null;
+          id?: string;
+          owner_id?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "deadlines_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       companies: {
         Row: {
           contact_email: string | null;
