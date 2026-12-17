@@ -1,34 +1,40 @@
 @import "tailwindcss";
 
 /*
- * Design idea: a native macOS app. System font, quiet greys, hairline
- * separators, one accent blue for actions and selection, red only for
- * what is overdue. Colours follow Apple's system palette and switch with
- * the operating system's light/dark setting.
+ * Design idea: a native macOS app in our own colours. Warm beige canvas
+ * (from the first "Monatsbogen" design), warm white windows and panels,
+ * hairline separators, and Fuchs & Kien burgundy (#800020) as the one accent
+ * for actions and selection. Orange-red stays reserved for what is overdue.
+ *
+ * In dark mode the roles swap: warm dark surfaces, beige as the light
+ * accent (buttons, selection, links) with burgundy text on it.
  *
  * Token names are kept from the first design so every page keeps working:
- * paper = window background, sheet = grouped/raised surface, ink = label.
+ * canvas = page background, paper = window/panel, sheet = grouped surface,
+ * ink = label.
  */
 @theme {
-  --color-paper: #ffffff;
-  --color-sheet: #f5f5f7;
-  --color-well: #ececf0;
-  --color-ink: #1d1d1f;
-  --color-ink-soft: #57575c;
-  --color-muted: #8a8a8f;
-  --color-line: #e3e3e8;
-  --color-accent: #007aff;
-  --color-accent-strong: #0062cc;
-  --color-accent-soft: #e6f0ff;
-  --color-signal: #e5352b;
-  --color-signal-soft: #ffe8e6;
-  --color-warn: #c25e00;
-  --color-warn-soft: #fff1de;
-  --color-ok: #1f8a3b;
-  --color-ok-soft: #e3f5e7;
-  --color-violet: #8944c4;
-  --color-violet-soft: #f3e9fb;
-  --color-sidebar: rgb(240 240 244 / 0.78);
+  --color-canvas: #f3f0e8;
+  --color-paper: #fffdf8;
+  --color-sheet: #f8f5ee;
+  --color-well: #ece7dc;
+  --color-ink: #1d1b19;
+  --color-ink-soft: #57524b;
+  --color-muted: #8a847a;
+  --color-line: #e4ded1;
+  --color-accent: #800020;
+  --color-accent-strong: #5e0018;
+  --color-accent-soft: #f5e5e8;
+  --color-on-accent: #ffffff;
+  --color-signal: #d6431c;
+  --color-signal-soft: #fbe5dc;
+  --color-warn: #b25a00;
+  --color-warn-soft: #fbefd9;
+  --color-ok: #2f6b4f;
+  --color-ok-soft: #e2efe6;
+  --color-violet: #7a4a9e;
+  --color-violet-soft: #efe6f5;
+  --color-sidebar: rgb(251 249 243 / 0.82);
 
   --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", system-ui, sans-serif;
@@ -36,45 +42,48 @@
   --radius-window: 1.25rem;
 
   --shadow-window:
-    0 0 0 0.5px rgb(0 0 0 / 0.12), 0 24px 60px -12px rgb(0 0 0 / 0.28), 0 8px 20px -8px rgb(0 0 0 / 0.12);
-  --shadow-panel: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 6px 24px -8px rgb(0 0 0 / 0.14);
-  --shadow-control: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 1.5px rgb(0 0 0 / 0.08);
+    0 0 0 0.5px rgb(60 40 20 / 0.14), 0 24px 60px -12px rgb(60 40 20 / 0.26), 0 8px 20px -8px rgb(60 40 20 / 0.12);
+  --shadow-panel: 0 0 0 0.5px rgb(60 40 20 / 0.09), 0 6px 24px -8px rgb(60 40 20 / 0.13);
+  --shadow-control: 0 0 0 0.5px rgb(60 40 20 / 0.14), 0 1px 1.5px rgb(60 40 20 / 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #1e1e20;
-    --color-sheet: #2a2a2d;
-    --color-well: #333336;
-    --color-ink: #f5f5f7;
-    --color-ink-soft: #c2c2c7;
-    --color-muted: #8e8e93;
-    --color-line: #3a3a3d;
-    --color-accent: #0a84ff;
-    --color-accent-strong: #409cff;
-    --color-accent-soft: #10284a;
-    --color-signal: #ff5b51;
-    --color-signal-soft: #3d1d1b;
-    --color-warn: #ffa63d;
-    --color-warn-soft: #3a2810;
-    --color-ok: #3ccf66;
-    --color-ok-soft: #14301c;
-    --color-violet: #c77dff;
-    --color-violet-soft: #2e1b3a;
-    --color-sidebar: rgb(44 44 48 / 0.72);
+    --color-canvas: #171513;
+    --color-paper: #221f1c;
+    --color-sheet: #2a2622;
+    --color-well: #332e29;
+    --color-ink: #f3f0e8;
+    --color-ink-soft: #cdc5b7;
+    --color-muted: #948b7e;
+    --color-line: #3a3530;
+    --color-accent: #eadfc9;
+    --color-accent-strong: #fbf6ec;
+    --color-accent-soft: rgb(234 223 201 / 0.12);
+    --color-on-accent: #800020;
+    --color-signal: #ff7a52;
+    --color-signal-soft: #3d2219;
+    --color-warn: #f0a548;
+    --color-warn-soft: #3a2a14;
+    --color-ok: #6fcf97;
+    --color-ok-soft: #17301f;
+    --color-violet: #c79bf0;
+    --color-violet-soft: #2d2036;
+    --color-sidebar: rgb(38 34 31 / 0.78);
     --shadow-window:
-      0 0 0 0.5px rgb(255 255 255 / 0.14), 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 8px 20px -8px rgb(0 0 0 / 0.5);
-    --shadow-panel: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 6px 24px -8px rgb(0 0 0 / 0.5);
-    --shadow-control: 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 1px 1.5px rgb(0 0 0 / 0.3);
+      0 0 0 0.5px rgb(255 245 230 / 0.12), 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 8px 20px -8px rgb(0 0 0 / 0.5);
+    --shadow-panel: 0 0 0 0.5px rgb(255 245 230 / 0.09), 0 6px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-control: 0 0 0 0.5px rgb(255 245 230 / 0.13), 0 1px 1.5px rgb(0 0 0 / 0.3);
     color-scheme: dark;
   }
 }
 
 @layer base {
   html {
-    background: var(--color-paper);
+    background: var(--color-canvas);
     color: var(--color-ink);
     color-scheme: light dark;
+    accent-color: var(--color-accent);
     -webkit-font-smoothing: antialiased;
     font-size: 15px;
   }
@@ -131,7 +140,7 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-accent text-white shadow-[0_1px_1.5px_rgb(0_0_0/0.12)] hover:bg-accent-strong;
+  @apply btn bg-accent text-on-accent shadow-[0_1px_1.5px_rgb(0_0_0/0.12)] hover:bg-accent-strong;
 }
 
 @utility btn-quiet {

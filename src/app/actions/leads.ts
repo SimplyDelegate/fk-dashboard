@@ -5,21 +5,14 @@ import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/dal";
 import { describeDbError, type ActionState } from "@/lib/action-state";
 import { checkbox, httpUrl, isoDate, text, uuid } from "@/lib/form";
-import { addWorkdays, isCallOutcome, isLeadChannel, isLeadStage, MAILING_NOTE, isLoggableKind, isNextStepKind, isPriority, RETRY_AFTER_WORKDAYS } from "@/lib/crm";
+import { addWorkdays, isCallOutcome, isLeadGroupKind, isLeadStage, leadGroupPath, MAILING_NOTE, slugify, isLoggableKind, isNextStepKind, isPriority, RETRY_AFTER_WORKDAYS } from "@/lib/crm";
 import { todayIso } from "@/lib/dates";
 import { isCompanyStatus } from "@/lib/labels";
 
 /** Only list pages may be returned to after creating a lead. */
 function returnPath(formData: FormData): string {
   const value = text(formData, "return_to");
-  return value === "/firmen/anrufe" || value === "/firmen/e-rechnung" ? value : "/firmen";
-}
-
-/** "" means: belongs to neither the call list nor the mailing. */
-function channel(formData: FormData): "phone" | "mail" | null | "invalid" {
-  const value = text(formData, "channel");
-  if (!value) return null;
-  return isLeadChannel(value) ? value : "invalid";
+  return value && /^\/leads\/[a-z0-9-]{1,40}$/.test(value) ? value : "/firmen";
 }
 
 function selectedIds(formData: FormData): string[] {
@@ -66,15 +59,12 @@ export async function createLead(_prev: ActionState, formData: FormData): Promis
   if (priority && !isPriority(priority)) return { error: "Ungültige Priorität." };
   if (kind && !isNextStepKind(kind)) return { error: "Ungültige Art des nächsten Schritts." };
   if (site === "invalid") return { error: "Die Website ist keine gültige Adresse." };
-  const leadChannel = channel(formData);
-  if (leadChannel === "invalid") return { error: "Ungültiger Bereich." };
-
   const { data, error } = await supabase
     .from("companies")
     .insert({
       name,
       status: "lead",
-      channel: leadChannel,
+      group_id: uuid(formData, "group_id"),
       priority: priority as "A" | "B" | "C" | null,
       industry: text(formData, "industry"),
       city: text(formData, "city"),
@@ -124,15 +114,12 @@ export async function updateLead(_prev: ActionState, formData: FormData): Promis
   if (kind && !isNextStepKind(kind)) return { error: "Ungültige Art des nächsten Schritts." };
   if (site === "invalid") return { error: "Die Website ist keine gültige Adresse." };
   if (driveUrl === "invalid") return { error: "Der Drive-Link ist keine gültige Adresse." };
-  const leadChannel = channel(formData);
-  if (leadChannel === "invalid") return { error: "Ungültiger Bereich." };
-
   const { error } = await supabase
     .from("companies")
     .update({
       name,
       status,
-      channel: leadChannel,
+      group_id: uuid(formData, "group_id"),
       priority: priority as "A" | "B" | "C" | null,
       industry: text(formData, "industry"),
       legal_form: text(formData, "legal_form"),
@@ -338,17 +325,32 @@ export async function addToCallList(formData: FormData): Promise<void> {
   const ids = selectedIds(formData);
   if (ids.length === 0) return;
 
+  // Leads that are not yet in a call group move into the first one, so they
+  // show up on a call board. Leads already in a call group stay where they are.
+  const callGroups = await supabase.from("lead_groups").select("id").eq("kind", "call").order("position").order("created_at");
+  if (callGroups.error) throw new Error(describeDbError(callGroups.error));
+  const callGroupIds = callGroups.data.map((g) => g.id);
+  if (callGroupIds.length > 0) {
+    const moved = await supabase
+      .from("companies")
+      .update({ group_id: callGroupIds[0] })
+      .in("id", ids)
+      .eq("do_not_contact", false)
+      .or(`group_id.is.null,group_id.not.in.(${callGroupIds.join(",")})`);
+    if (moved.error) throw new Error(describeDbError(moved.error));
+  }
+
   const today = todayIso();
   const base = supabase.from("companies");
   const withoutDate = await base
-    .update({ channel: "phone", next_step_kind: "call", next_step_due: today })
+    .update({ next_step_kind: "call", next_step_due: today })
     .in("id", ids)
     .eq("do_not_contact", false)
     .is("next_step_due", null);
   if (withoutDate.error) throw new Error(describeDbError(withoutDate.error));
   const withDate = await supabase
     .from("companies")
-    .update({ channel: "phone", next_step_kind: "call" })
+    .update({ next_step_kind: "call" })
     .in("id", ids)
     .eq("do_not_contact", false)
     .not("next_step_due", "is", null);
@@ -397,4 +399,30 @@ export async function markMailed(formData: FormData): Promise<void> {
   if (staged.error) throw new Error(describeDbError(staged.error));
 
   done();
+}
+
+// ---------------------------------------------------------------------------
+// Lead groups
+// ---------------------------------------------------------------------------
+
+export async function createLeadGroup(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase } = await requireMember();
+  const name = text(formData, "name");
+  const kind = text(formData, "kind");
+  if (!name) return { error: "Bitte einen Namen angeben." };
+  if (name.length > 40) return { error: "Der Name ist zu lang (höchstens 40 Zeichen)." };
+  if (!isLeadGroupKind(kind)) return { error: "Bitte die Art der Gruppe wählen." };
+  const base = slugify(name);
+  if (!base) return { error: "Der Name braucht mindestens einen Buchstaben oder eine Ziffer." };
+
+  const existing = await supabase.from("lead_groups").select("slug, position");
+  if (existing.error) return { error: describeDbError(existing.error) };
+  if (existing.data.some((g) => g.slug === base)) return { error: "Eine Gruppe mit diesem Namen gibt es schon." };
+  const position = Math.max(0, ...existing.data.map((g) => g.position)) + 1;
+
+  const { error } = await supabase.from("lead_groups").insert({ name, slug: base, kind, position });
+  if (error) return { error: describeDbError(error) };
+
+  done();
+  redirect(leadGroupPath({ slug: base }));
 }

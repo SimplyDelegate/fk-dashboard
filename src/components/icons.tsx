@@ -145,3 +145,21 @@ export const BlockIcon = (p: IconProps) => (
     <path d="m5.25 14.75 9.5-9.5" />
   </Icon>
 );
+
+/** Stacked cards, like SF Symbols "rectangle.stack": the leads section. */
+export const StackIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="8" width="14" height="8.5" rx="1.75" />
+    <path d="M5 5.5h10M7 3h6" />
+  </Icon>
+);
+
+/** Bulleted list: a plain lead group. */
+export const ListIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 5.5h8.5M8 10h8.5M8 14.5h8.5" />
+    <circle cx="4.25" cy="5.5" r="0.6" fill="currentColor" />
+    <circle cx="4.25" cy="10" r="0.6" fill="currentColor" />
+    <circle cx="4.25" cy="14.5" r="0.6" fill="currentColor" />
+  </Icon>
+);

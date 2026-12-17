@@ -1,17 +1,7 @@
-import type { Metadata } from "next";
-import { LeadListPage } from "@/components/crm/lead-list-page";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "E-Rechnung" };
-
-/** The e-invoice flyer mailing: its own lead pool, separate from cold calling. */
-export default async function EInvoicePage({ searchParams }: PageProps<"/firmen/e-rechnung">) {
-  return (
-    <LeadListPage
-      base="/firmen/e-rechnung"
-      mode="mail"
-      title="E-Rechnung"
-      eyebrow="Flyer-Versand an Handwerksbetriebe. Getrennt von den Anruf-Leads."
-      params={await searchParams}
-    />
-  );
+/** Old address from before lead groups; kept so bookmarks keep working. */
+export default async function Moved({ searchParams }: PageProps<"/firmen/e-rechnung">) {
+  const lead = (await searchParams).lead;
+  redirect(typeof lead === "string" ? `/leads/e-rechnung?lead=${encodeURIComponent(lead)}` : "/leads/e-rechnung");
 }

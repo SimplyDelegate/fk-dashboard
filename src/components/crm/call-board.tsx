@@ -11,7 +11,9 @@ export function CallBoardView({
   called,
   today,
   base,
+  title,
 }: {
+  title: string;
   toCall: CallTarget[];
   called: CallLogEntry[];
   today: string;
@@ -28,7 +30,7 @@ export function CallBoardView({
   return (
     <>
       <PageHeader
-        title="Anrufe"
+        title={title}
         eyebrow={`Heute ${todaysCalls.length} ${todaysCalls.length === 1 ? "Anruf" : "Anrufe"}, ${reachedToday} erreicht`}
         action={{ href: `${base}?lead=neu`, label: "Neuer Lead" }}
       >

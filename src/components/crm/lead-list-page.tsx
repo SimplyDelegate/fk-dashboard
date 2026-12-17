@@ -4,6 +4,7 @@ import { FilterTabs } from "@/components/filter-tabs";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { PageHeader } from "@/components/page-header";
 import { getMembers } from "@/lib/dal";
+import type { LeadGroup } from "@/lib/crm";
 import { todayIso } from "@/lib/dates";
 import {
   LEAD_SORTS,
@@ -11,6 +12,7 @@ import {
   countLeadViews,
   leadListHref,
   listIndustries,
+  listLeadGroups,
   listLeads,
   parseLeadQuery,
   viewsFor,
@@ -24,11 +26,13 @@ import { LeadWindow } from "./lead-window";
 
 /**
  * A searchable lead list with tabs and the lead window on top. Used by the
- * customer register (/firmen) and the e-invoice mailing (/firmen/e-rechnung).
+ * customer register (/firmen, all companies) and by every list or mailing
+ * group (/leads/<group>).
  */
 export function LeadListPage({
   base,
   mode,
+  group = null,
   title,
   eyebrow,
   params,
@@ -36,12 +40,13 @@ export function LeadListPage({
 }: {
   base: string;
   mode: ListMode;
+  group?: LeadGroup | null;
   title: string;
   eyebrow: string;
   params: Record<string, string | string[] | undefined>;
   headerExtra?: ReactNode;
 }) {
-  const query = parseLeadQuery(params, mode);
+  const query = parseLeadQuery(params, mode, group?.id ?? null);
   const lead = typeof params.lead === "string" ? params.lead : null;
 
   return (
@@ -52,7 +57,7 @@ export function LeadListPage({
 
       <div className="mt-5">
         <Suspense fallback={<div className="h-8" />}>
-          <Toolbar mode={mode} />
+          <Toolbar group={group?.id ?? null} />
         </Suspense>
       </div>
 
@@ -69,19 +74,19 @@ export function LeadListPage({
   );
 }
 
-async function Toolbar({ mode }: { mode: ListMode }) {
-  const [industries, members] = await Promise.all([listIndustries(mode), getMembers()]);
+async function Toolbar({ group }: { group: string | null }) {
+  const [industries, members, groups] = await Promise.all([listIndustries(group), getMembers(), listLeadGroups()]);
   return (
     <LeadToolbar
       industries={industries}
-      channelFilter={mode === "register"}
+      groups={group ? null : groups.map((g) => ({ value: g.id, label: g.name }))}
       members={members.map((m) => ({ value: m.id, label: m.name }))}
     />
   );
 }
 
 async function LeadList({ query, base }: { query: LeadQuery; base: string }) {
-  const [{ rows, total }, counts] = await Promise.all([listLeads(query), countLeadViews(query.mode)]);
+  const [{ rows, total }, counts] = await Promise.all([listLeads(query), countLeadViews(query.mode, query.group)]);
   const today = todayIso();
 
   const hrefFor = Object.fromEntries(rows.map((r) => [r.id, leadListHref(base, query, { lead: r.id })]));
@@ -93,7 +98,7 @@ async function LeadList({ query, base }: { query: LeadQuery; base: string }) {
     }),
   );
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const filtered = Boolean(query.q || query.priority || query.stage || query.industry || (query.mode === "register" && query.channel) || query.owner);
+  const filtered = Boolean(query.q || query.priority || query.stage || query.industry || (!query.groupFixed && query.group) || query.owner);
 
   return (
     <>
@@ -114,11 +119,11 @@ async function LeadList({ query, base }: { query: LeadQuery; base: string }) {
             <p className="font-medium">{filtered ? "Nichts gefunden." : "Hier ist gerade nichts."}</p>
             <p className="mt-1 text-[0.8125rem] text-muted">
               {filtered ? "Suche oder Filter anpassen." : "Andere Ansicht wählen oder einen Lead anlegen."}{" "}
-              <Link href={leadListHref(base, { mode: query.mode, view: "alle" })} className="link">Alle anzeigen</Link>
+              <Link href={leadListHref(base, { mode: query.mode, view: "alle", group: query.group, groupFixed: query.groupFixed })} className="link">Alle anzeigen</Link>
             </p>
           </div>
         ) : (
-          <LeadTable rows={rows} today={today} hrefFor={hrefFor} sortLinks={sortLinks} variant={query.mode} />
+          <LeadTable rows={rows} today={today} hrefFor={hrefFor} sortLinks={sortLinks} variant={query.mode} showGroup={!query.groupFixed} />
         )}
       </div>
 

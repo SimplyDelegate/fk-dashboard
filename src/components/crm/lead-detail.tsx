@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { addToCallList, markMailed, removeFromCallList } from "@/app/actions/leads";
 import { BlockIcon, GlobeIcon, LetterIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
-import { LEAD_CHANNEL_LABEL, MAX_CALL_ATTEMPTS, telHref, websiteHref, websiteLabel } from "@/lib/crm";
+import { MAX_CALL_ATTEMPTS, leadGroupPath, type LeadGroup, telHref, websiteHref, websiteLabel } from "@/lib/crm";
 import { formatAgo, formatDate, formatShortDate } from "@/lib/dates";
 import type { Member } from "@/lib/dal";
 import type { LeadDetail } from "@/lib/leads";
@@ -28,7 +29,7 @@ export function LeadActions({ lead }: { lead: LeadDetail }) {
             Anrufen
           </a>
         ) : null}
-        {lead.channel === "mail" && !lead.do_not_contact ? (
+        {lead.group?.kind === "mail" && !lead.do_not_contact ? (
           <form action={markMailed}>
             <input type="hidden" name="ids" value={lead.id} />
             <SubmitButton className="btn-quiet" pendingLabel="Trägt ein …">
@@ -37,7 +38,7 @@ export function LeadActions({ lead }: { lead: LeadDetail }) {
             </SubmitButton>
           </form>
         ) : null}
-        {lead.do_not_contact || lead.channel === "mail" ? null : onCallList ? (
+        {lead.do_not_contact || lead.group?.kind === "mail" ? null : onCallList ? (
           <form action={removeFromCallList}>
             <input type="hidden" name="id" value={lead.id} />
             <SubmitButton className="btn-quiet" pendingLabel="Entfernt …">Von der Anrufliste</SubmitButton>
@@ -53,7 +54,7 @@ export function LeadActions({ lead }: { lead: LeadDetail }) {
   );
 }
 
-export function LeadDetailView({ lead, members, today }: { lead: LeadDetail; members: Member[]; today: string }) {
+export function LeadDetailView({ lead, members, groups, today }: { lead: LeadDetail; members: Member[]; groups: LeadGroup[]; today: string }) {
   const address = [lead.street, [lead.postal_code, lead.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const mapsHref = address ? `https://maps.apple.com/?q=${encodeURIComponent(`${lead.name}, ${address}`)}` : null;
 
@@ -66,8 +67,13 @@ export function LeadDetailView({ lead, members, today }: { lead: LeadDetail; mem
             <StageBadge stage={lead.lead_stage} />
             {lead.industry ? <span className="text-[0.8125rem] text-ink-soft">{lead.industry}</span> : null}
             {lead.legal_form ? <span className="text-[0.8125rem] text-muted">· {lead.legal_form}</span> : null}
-            {lead.channel ? (
-              <span className="rounded-full bg-well px-2 py-0.5 text-[0.75rem] font-medium text-ink-soft">{LEAD_CHANNEL_LABEL[lead.channel]}</span>
+            {lead.group ? (
+              <Link
+                href={leadGroupPath(lead.group)}
+                className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.75rem] font-medium text-accent hover:bg-accent hover:text-on-accent"
+              >
+                {lead.group.name}
+              </Link>
             ) : null}
             {lead.last_mailed_on ? (
               <span className="text-[0.8125rem] text-muted">· Flyer am {formatShortDate(lead.last_mailed_on)}</span>
@@ -107,7 +113,7 @@ export function LeadDetailView({ lead, members, today }: { lead: LeadDetail; mem
         </header>
 
         <ContactList companyId={lead.id} contacts={lead.contacts} />
-        <LeadForm key={`${lead.id}-${lead.lead_stage}-${lead.next_step_due}-${lead.next_step_kind}`} lead={lead} members={members} />
+        <LeadForm key={`${lead.id}-${lead.lead_stage}-${lead.next_step_due}-${lead.next_step_kind}`} lead={lead} members={members} groups={groups} />
       </div>
 
       <div className="space-y-5 lg:border-l lg:border-line lg:pl-8">

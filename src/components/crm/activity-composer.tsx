@@ -63,7 +63,7 @@ export function ActivityComposer({ companyId, today }: { companyId: string; toda
                 <label
                   key={o}
                   className={`cursor-pointer rounded-full px-3 py-1 text-[0.8125rem] transition-colors has-[:focus-visible]:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_45%,transparent)] ${
-                    outcome === o ? "bg-accent text-white" : "bg-paper text-ink shadow-control hover:bg-sheet"
+                    outcome === o ? "bg-accent text-on-accent" : "bg-paper text-ink shadow-control hover:bg-sheet"
                   }`}
                 >
                   <input type="radio" name="outcome" value={o} checked={outcome === o} onChange={() => setOutcome(o)} className="sr-only" />

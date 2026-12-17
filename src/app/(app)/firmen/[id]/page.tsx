@@ -10,7 +10,7 @@ import { ListSkeleton } from "@/components/list-skeleton";
 import { getMembers, requireMember } from "@/lib/dal";
 import { formatDate, todayIso } from "@/lib/dates";
 import { PROJECT_STATUS_LABEL, projectTitle } from "@/lib/labels";
-import { getLead } from "@/lib/leads";
+import { getLead, listLeadGroups } from "@/lib/leads";
 import { formatEuro } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Firma" };
@@ -30,11 +30,12 @@ async function CompanyDetail({ params }: { params: PageProps<"/firmen/[id]">["pa
   if (!UUID.test(id)) notFound();
 
   const { supabase } = await requireMember();
-  const [lead, projects, payments, members] = await Promise.all([
+  const [lead, projects, payments, members, groups] = await Promise.all([
     getLead(id),
     supabase.from("projects").select("id, name, status").eq("company_id", id).order("created_at", { ascending: false }),
     supabase.from("payments").select("id, amount_cents, paid_on").eq("company_id", id).order("paid_on", { ascending: false }),
     getMembers(),
+    listLeadGroups(),
   ]);
   if (!lead) notFound();
 
@@ -54,7 +55,7 @@ async function CompanyDetail({ params }: { params: PageProps<"/firmen/[id]">["pa
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="-m-5 lg:-m-6">
-          <LeadDetailView lead={lead} members={members} today={todayIso()} />
+          <LeadDetailView lead={lead} members={members} groups={groups} today={todayIso()} />
         </div>
 
         <aside className="space-y-6">

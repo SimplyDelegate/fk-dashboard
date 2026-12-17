@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { listLeadGroups } from "@/lib/leads";
 import { MainNav, NavLinks } from "./main-nav";
 
 /**
@@ -20,8 +21,8 @@ export function AppShell({ user, children }: { user: ReactNode; children: ReactN
         <div className="glass sticky top-2 m-2 flex h-[calc(100dvh-1rem)] flex-col rounded-[1.125rem] p-3 shadow-panel">
           <Brand />
           <div className="mt-5 flex-1">
-            <Suspense fallback={<NavLinks pathname={null} variant="sidebar" />}>
-              <MainNav variant="sidebar" />
+            <Suspense fallback={<NavLinks pathname={null} variant="sidebar" groups={[]} />}>
+              <Nav variant="sidebar" />
             </Suspense>
           </div>
           <div className="border-t border-line pt-3">{user}</div>
@@ -34,8 +35,8 @@ export function AppShell({ user, children }: { user: ReactNode; children: ReactN
           {user}
         </div>
         <div className="px-2 py-2">
-          <Suspense fallback={<NavLinks pathname={null} variant="bar" />}>
-            <MainNav variant="bar" />
+          <Suspense fallback={<NavLinks pathname={null} variant="bar" groups={[]} />}>
+            <Nav variant="bar" />
           </Suspense>
         </div>
       </header>
@@ -47,12 +48,17 @@ export function AppShell({ user, children }: { user: ReactNode; children: ReactN
   );
 }
 
+async function Nav({ variant }: { variant: "sidebar" | "bar" }) {
+  const groups = await listLeadGroups();
+  return <MainNav variant={variant} groups={groups} />;
+}
+
 function Brand() {
   return (
     <Link href="/" className="flex items-center gap-2 px-1.5 text-[0.9375rem] font-semibold tracking-tight">
       <span
         aria-hidden="true"
-        className="grid size-6 place-items-center rounded-[7px] bg-gradient-to-b from-[#3a3a3e] to-[#1d1d1f] text-[0.6875rem] font-bold text-white shadow-control"
+        className="grid size-6 place-items-center rounded-[7px] bg-gradient-to-b from-[#9a1030] to-[#800020] text-[0.6875rem] font-bold text-white shadow-control"
       >
         F&amp;K
       </span>

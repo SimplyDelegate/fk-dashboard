@@ -10,7 +10,6 @@ import { SubmitButton } from "@/components/submit-button";
 import { formatAgo } from "@/lib/dates";
 import { STALE_AFTER_DAYS } from "@/lib/crm";
 import type { LeadRow, LeadSort, ListMode } from "@/lib/leads";
-import { LEAD_CHANNEL_LABEL } from "@/lib/crm";
 import { addToCallList, markMailed } from "@/app/actions/leads";
 import { formatShortDate } from "@/lib/dates";
 import { NextStep, OwnerAvatar, PriorityBadge, StageBadge } from "./badges";
@@ -47,7 +46,9 @@ export function LeadTable({
   hrefFor,
   sortLinks,
   variant = "register",
+  showGroup = true,
 }: {
+  showGroup?: boolean;
   variant?: ListMode;
   rows: LeadRow[];
   today: string;
@@ -170,7 +171,7 @@ export function LeadTable({
                     />
                   </td>
                   {COLUMNS[variant].map((column) => (
-                    <Cell key={column.key} column={column.key} row={row} today={today} href={hrefFor[row.id]} stale={stale} showChannel={variant === "register"} />
+                    <Cell key={column.key} column={column.key} row={row} today={today} href={hrefFor[row.id]} stale={stale} showGroup={showGroup} showPhone={variant !== "mail"} />
                   ))}
                 </tr>
               );
@@ -251,14 +252,16 @@ function Cell({
   today,
   href,
   stale,
-  showChannel,
+  showGroup,
+  showPhone,
 }: {
   column: string;
   row: LeadRow;
   today: string;
   href: string;
   stale: boolean;
-  showChannel: boolean;
+  showGroup: boolean;
+  showPhone: boolean;
 }) {
   switch (column) {
     case "name":
@@ -275,7 +278,7 @@ function Cell({
             ) : null}
           </Link>
           <span className="block truncate text-xs text-muted">
-            {[row.industry, row.city, showChannel && row.channel ? LEAD_CHANNEL_LABEL[row.channel] : null].filter(Boolean).join(" · ") || "\u00a0"}
+            {[row.industry, row.city, showGroup ? row.group?.name : null].filter(Boolean).join(" · ") || "\u00a0"}
           </span>
         </td>
       );
@@ -297,7 +300,7 @@ function Cell({
           {row.contact?.name ? (
             <>
               <span className="block truncate">{row.contact.name}</span>
-              {showChannel ? (
+              {showPhone ? (
                 <PhoneLine phone={row.contact.phone ?? row.phone} />
               ) : (
                 <span className="block truncate text-xs text-muted">{row.contact.role ?? "\u00a0"}</span>

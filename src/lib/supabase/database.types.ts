@@ -103,7 +103,7 @@ export type Database = {
       companies: {
         Row: {
           call_attempts: number;
-          channel: Database["public"]["Enums"]["lead_channel"] | null;
+          group_id: string | null;
           city: string | null;
           do_not_contact: boolean;
           email: string | null;
@@ -139,7 +139,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           call_attempts?: number;
-          channel?: Database["public"]["Enums"]["lead_channel"] | null;
+          group_id?: string | null;
           city?: string | null;
           do_not_contact?: boolean;
           email?: string | null;
@@ -174,7 +174,7 @@ export type Database = {
         };
         Update: {
           call_attempts?: number;
-          channel?: Database["public"]["Enums"]["lead_channel"] | null;
+          group_id?: string | null;
           city?: string | null;
           do_not_contact?: boolean;
           email?: string | null;
@@ -215,7 +215,41 @@ export type Database = {
             referencedRelation: "members";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "companies_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "lead_groups";
+            referencedColumns: ["id"];
+          },
         ];
+      };
+      lead_groups: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: Database["public"]["Enums"]["lead_group_kind"];
+          name: string;
+          position: number;
+          slug: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["lead_group_kind"];
+          name: string;
+          position?: number;
+          slug: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["lead_group_kind"];
+          name?: string;
+          position?: number;
+          slug?: string;
+        };
+        Relationships: [];
       };
       contacts: {
         Row: {
@@ -475,7 +509,7 @@ export type Database = {
       activity_kind: "note" | "call" | "email" | "letter" | "meeting" | "stage_change";
       call_outcome: "reached" | "no_answer" | "callback" | "not_interested";
       company_status: "lead" | "customer" | "inactive";
-      lead_channel: "phone" | "mail";
+      lead_group_kind: "call" | "mail" | "list";
       lead_stage: "new" | "contacted" | "meeting" | "proposal" | "won" | "lost";
       next_step_kind: "call" | "email" | "meeting" | "other";
       project_status: "planned" | "active" | "waiting" | "done";
@@ -612,7 +646,7 @@ export const Constants = {
       activity_kind: ["note", "call", "email", "letter", "meeting", "stage_change"],
       call_outcome: ["reached", "no_answer", "callback", "not_interested"],
       company_status: ["lead", "customer", "inactive"],
-      lead_channel: ["phone", "mail"],
+      lead_group_kind: ["call", "mail", "list"],
       lead_stage: ["new", "contacted", "meeting", "proposal", "won", "lost"],
       next_step_kind: ["call", "email", "meeting", "other"],
       project_status: ["planned", "active", "waiting", "done"],
