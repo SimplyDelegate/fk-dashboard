@@ -1,96 +1,128 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { DueDate } from "@/components/due-date";
 import { FilterTabs } from "@/components/filter-tabs";
-import { FocusMark } from "@/components/focus-mark";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { PageHeader } from "@/components/page-header";
-import { requireMember } from "@/lib/dal";
+import { LeadTable, type SortLink } from "@/components/crm/lead-table";
+import { LeadToolbar } from "@/components/crm/lead-toolbar";
+import { LeadWindow } from "@/components/crm/lead-window";
+import { getMembers } from "@/lib/dal";
 import { todayIso } from "@/lib/dates";
-import { COMPANY_STATUS_LABEL, type CompanyStatus } from "@/lib/labels";
+import {
+  LEAD_SORTS,
+  LEAD_VIEWS,
+  PAGE_SIZE,
+  countLeadViews,
+  leadListHref,
+  listIndustries,
+  listLeads,
+  parseLeadQuery,
+  type LeadQuery,
+  type LeadSort,
+} from "@/lib/leads";
 
-export const metadata: Metadata = { title: "Firmen" };
+export const metadata: Metadata = { title: "Kunden" };
 
-const FILTERS = [
-  { value: "aktiv", label: "Leads & Kunden", statuses: ["lead", "customer"] },
-  { value: "leads", label: "Leads", statuses: ["lead"] },
-  { value: "kunden", label: "Kunden", statuses: ["customer"] },
-  { value: "inaktiv", label: "Inaktiv", statuses: ["inactive"] },
-] as const satisfies readonly { value: string; label: string; statuses: readonly CompanyStatus[] }[];
+const BASE = "/firmen";
 
-export default function CompaniesPage({ searchParams }: PageProps<"/firmen">) {
+export default async function CompaniesPage({ searchParams }: PageProps<"/firmen">) {
+  const params = await searchParams;
+  const query = parseLeadQuery(params);
+  const lead = typeof params.lead === "string" ? params.lead : null;
+  const listHref = leadListHref(BASE, query);
+
   return (
     <>
-      <PageHeader title="Firmen" eyebrow="Leads und Kunden" action={{ href: "/firmen/neu", label: "Neue Firma" }} />
-      <Suspense fallback={<ListSkeleton />}>
-        <CompanyList searchParams={searchParams} />
+      <PageHeader title="Kunden" eyebrow="Leads und Kunden an einem Ort" action={{ href: leadListHref(BASE, query, { lead: "neu" }), label: "Neuer Lead" }} />
+
+      <div className="mt-5">
+        <Suspense fallback={<div className="h-8" />}>
+          <Toolbar />
+        </Suspense>
+      </div>
+
+      <Suspense key={JSON.stringify(query)} fallback={<ListSkeleton rows={10} />}>
+        <LeadList query={query} />
       </Suspense>
+
+      {lead ? (
+        <Suspense fallback={null}>
+          <LeadWindow lead={lead} closeHref={listHref} returnTo={BASE} />
+        </Suspense>
+      ) : null}
     </>
   );
 }
 
-async function CompanyList({ searchParams }: { searchParams: PageProps<"/firmen">["searchParams"] }) {
-  const { supabase } = await requireMember();
-  const { filter: rawFilter } = await searchParams;
-  const filter = FILTERS.find((f) => f.value === rawFilter) ?? FILTERS[0];
+async function Toolbar() {
+  const [industries, members] = await Promise.all([listIndustries(), getMembers()]);
+  return <LeadToolbar industries={industries} members={members.map((m) => ({ value: m.id, label: m.name }))} />;
+}
+
+async function LeadList({ query }: { query: LeadQuery }) {
+  const [{ rows, total }, counts] = await Promise.all([listLeads(query), countLeadViews()]);
   const today = todayIso();
 
-  const { data, error } = await supabase
-    .from("companies")
-    .select("id, name, status, next_step, next_step_due, is_focus, owner:members(name)")
-    .in("status", [...filter.statuses])
-    .order("is_focus", { ascending: false })
-    .order("next_step_due", { ascending: true, nullsFirst: false })
-    .order("name");
-
-  if (error) throw error;
+  const hrefFor = Object.fromEntries(rows.map((r) => [r.id, leadListHref(BASE, query, { lead: r.id })]));
+  const sortLinks = Object.fromEntries(
+    LEAD_SORTS.map((sort): [LeadSort, SortLink] => {
+      const active = query.sort === sort;
+      const dir = active && query.dir === "asc" ? "desc" : "asc";
+      return [sort, { href: leadListHref(BASE, { ...query, sort, dir, page: 1 }), active, dir: active ? query.dir : "asc" }];
+    }),
+  );
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const filtered = Boolean(query.q || query.priority || query.stage || query.industry || query.owner);
 
   return (
     <>
       <FilterTabs
-        label="Firmen filtern"
-        current={filter.value}
-        items={FILTERS.map((f) => ({ value: f.value, label: f.label, href: f.value === "aktiv" ? "/firmen" : `/firmen?filter=${f.value}` }))}
+        label="Ansichten"
+        current={query.view}
+        items={LEAD_VIEWS.map((v) => ({
+          value: v.value,
+          label: v.label,
+          count: counts[v.value],
+          href: leadListHref(BASE, { ...query, view: v.value, page: 1 }),
+        }))}
       />
-      {data.length === 0 ? (
-        <p className="mt-10 text-ink-soft">
-          Noch keine Einträge.{" "}
-          <Link href="/firmen/neu" className="link">
-            Erste Firma anlegen
-          </Link>
+
+      <div className="mt-4">
+        {rows.length === 0 ? (
+          <div className="rounded-xl bg-sheet px-6 py-16 text-center">
+            <p className="font-medium">{filtered ? "Nichts gefunden." : "Hier ist gerade nichts."}</p>
+            <p className="mt-1 text-[0.8125rem] text-muted">
+              {filtered ? "Suche oder Filter anpassen." : "Andere Ansicht wählen oder einen Lead anlegen."}{" "}
+              <Link href={leadListHref(BASE, { view: "alle" })} className="link">Alle anzeigen</Link>
+            </p>
+          </div>
+        ) : (
+          <LeadTable rows={rows} today={today} hrefFor={hrefFor} sortLinks={sortLinks} />
+        )}
+      </div>
+
+      <div className="mt-3 flex items-center justify-between text-[0.8125rem] text-muted">
+        <p className="tabular">
+          {total === 1 ? "1 Eintrag" : `${total} Einträge`}
+          {pages > 1 ? ` · Seite ${query.page} von ${pages}` : ""}
         </p>
-      ) : (
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left">
-            <thead>
-              <tr className="border-b border-ink text-xs tracking-[0.1em] text-muted uppercase">
-                <th scope="col" className="py-3 pr-4 font-medium">Name</th>
-                <th scope="col" className="py-3 pr-4 font-medium">Status</th>
-                <th scope="col" className="py-3 pr-4 font-medium">Nächster Schritt</th>
-                <th scope="col" className="py-3 pr-4 font-medium">Fällig</th>
-                <th scope="col" className="py-3 font-medium">Verantwortlich</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {data.map((c) => (
-                <tr key={c.id} className="transition-colors hover:bg-sheet">
-                  <td className="py-3.5 pr-4">
-                    <Link href={`/firmen/${c.id}`} className="flex items-center gap-2 font-medium hover:underline">
-                      {c.is_focus ? <FocusMark /> : null}
-                      {c.name}
-                    </Link>
-                  </td>
-                  <td className="py-3.5 pr-4 text-sm text-ink-soft">{COMPANY_STATUS_LABEL[c.status]}</td>
-                  <td className="py-3.5 pr-4 text-sm text-ink-soft">{c.next_step ?? <span className="text-muted">–</span>}</td>
-                  <td className="py-3.5 pr-4 text-sm"><DueDate due={c.next_step_due} today={today} /></td>
-                  <td className="py-3.5 text-sm text-ink-soft">{c.owner?.name ?? <span className="text-muted">–</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+        {pages > 1 ? (
+          <div className="flex gap-2">
+            {query.page > 1 ? (
+              <Link href={leadListHref(BASE, { ...query, page: query.page - 1 })} className="btn-quiet">Zurück</Link>
+            ) : null}
+            {query.page < pages ? (
+              <Link href={leadListHref(BASE, { ...query, page: query.page + 1 })} className="btn-quiet">Weiter</Link>
+            ) : null}
+          </div>
+        ) : (
+          <p className="hidden sm:block">
+            <kbd className="rounded border border-line px-1">j</kbd> <kbd className="rounded border border-line px-1">k</kbd> blättern ·{" "}
+            <kbd className="rounded border border-line px-1">↵</kbd> öffnen · <kbd className="rounded border border-line px-1">x</kbd> auswählen
+          </p>
+        )}
+      </div>
     </>
   );
 }

@@ -57,7 +57,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/projekte/[id]">["
 
   return (
     <>
-      <div className="border-b border-ink pb-4">
+      <div className="border-b border-line pb-4">
         <p className="eyebrow">
           <Link href="/projekte" className="hover:text-ink">Projekte</Link>
           {company && values.company_id ? (
@@ -72,7 +72,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/projekte/[id]">["
       </div>
       <section aria-labelledby="aufgaben-title" className="mt-10">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id="aufgaben-title" className="font-display text-3xl">Aufgaben</h2>
+          <h2 id="aufgaben-title" className="font-display text-xl">Aufgaben</h2>
           <Link href={`/aufgaben?projekt=${values.id}`} className="text-sm text-muted hover:text-ink">
             Alle Aufgaben des Projekts
           </Link>

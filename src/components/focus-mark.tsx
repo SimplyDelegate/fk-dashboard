@@ -2,7 +2,7 @@
 export function FocusMark() {
   return (
     <span className="inline-flex items-center" title="Fokus">
-      <span aria-hidden="true" className="inline-block size-2 bg-signal" />
+      <span aria-hidden="true" className="inline-block size-2 rounded-full bg-signal" />
       <span className="sr-only">Fokus</span>
     </span>
   );

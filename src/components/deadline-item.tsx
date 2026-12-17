@@ -55,7 +55,7 @@ export function DeadlineItem({ deadline, today, members }: { deadline: Deadline;
           type="button"
           onClick={complete}
           disabled={completing}
-          className="border border-line px-2.5 py-1 text-xs transition-colors hover:border-ink disabled:opacity-50"
+          className="rounded-full bg-paper px-2.5 py-1 text-xs shadow-control transition-colors hover:bg-sheet disabled:opacity-50"
         >
           {completing ? "…" : "Erledigt"}
           <span className="sr-only">: {deadline.title}</span>
@@ -69,7 +69,7 @@ export function DeadlineItem({ deadline, today, members }: { deadline: Deadline;
 function Countdown({ days }: { days: number }) {
   if (days === 0 || days === 1) {
     return (
-      <p className="font-display text-2xl leading-none sm:text-3xl">
+      <p className="font-display text-xl leading-tight">
         {days === 0 ? "Heute" : "Morgen"}
       </p>
     );
@@ -78,7 +78,7 @@ function Countdown({ days }: { days: number }) {
   const count = Math.abs(days);
   return (
     <p className={`flex flex-col gap-1 leading-none sm:flex-row sm:items-baseline sm:gap-1.5 ${overdue ? "text-signal" : days > 30 ? "text-ink-soft" : ""}`}>
-      <span className="font-display text-4xl tabular">{count}</span>
+      <span className="font-display text-xl tabular">{count}</span>
       <span className="text-xs">
         {overdue ? (count === 1 ? "Tag drüber" : "Tage drüber") : "Tage"}
       </span>

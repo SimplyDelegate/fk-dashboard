@@ -61,7 +61,7 @@ async function ProjectList({ searchParams }: { searchParams: PageProps<"/projekt
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left">
             <thead>
-              <tr className="border-b border-ink text-xs tracking-[0.1em] text-muted uppercase">
+              <tr className="border-b border-line text-xs font-semibold text-muted">
                 <th scope="col" className="py-3 pr-4 font-medium">Projekt</th>
                 <th scope="col" className="py-3 pr-4 font-medium">Firma</th>
                 <th scope="col" className="py-3 pr-4 font-medium">Status</th>

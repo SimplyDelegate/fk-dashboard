@@ -1,43 +1,117 @@
 @import "tailwindcss";
 
 /*
- * Design idea: "Monatsbogen" — the dashboard reads like a monthly ledger sheet.
- * Warm paper, black ink, a single signal colour reserved for focus and overdue.
+ * Design idea: a native macOS app. System font, quiet greys, hairline
+ * separators, one accent blue for actions and selection, red only for
+ * what is overdue. Colours follow Apple's system palette and switch with
+ * the operating system's light/dark setting.
+ *
+ * Token names are kept from the first design so every page keeps working:
+ * paper = window background, sheet = grouped/raised surface, ink = label.
  */
 @theme {
-  --color-paper: #f3f0e8;
-  --color-sheet: #fbfaf6;
-  --color-ink: #151413;
-  --color-ink-soft: #4a4744;
-  --color-muted: #8a857d;
-  --color-line: #d9d3c7;
-  --color-signal: #d6431c;
-  --color-signal-soft: #f6dfd5;
-  --color-ok: #2f6b4f;
+  --color-paper: #ffffff;
+  --color-sheet: #f5f5f7;
+  --color-well: #ececf0;
+  --color-ink: #1d1d1f;
+  --color-ink-soft: #57575c;
+  --color-muted: #8a8a8f;
+  --color-line: #e3e3e8;
+  --color-accent: #007aff;
+  --color-accent-strong: #0062cc;
+  --color-accent-soft: #e6f0ff;
+  --color-signal: #e5352b;
+  --color-signal-soft: #ffe8e6;
+  --color-warn: #c25e00;
+  --color-warn-soft: #fff1de;
+  --color-ok: #1f8a3b;
+  --color-ok-soft: #e3f5e7;
+  --color-violet: #8944c4;
+  --color-violet-soft: #f3e9fb;
+  --color-sidebar: rgb(240 240 244 / 0.78);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", system-ui, sans-serif;
+
+  --radius-window: 1.25rem;
+
+  --shadow-window:
+    0 0 0 0.5px rgb(0 0 0 / 0.12), 0 24px 60px -12px rgb(0 0 0 / 0.28), 0 8px 20px -8px rgb(0 0 0 / 0.12);
+  --shadow-panel: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 6px 24px -8px rgb(0 0 0 / 0.14);
+  --shadow-control: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 1.5px rgb(0 0 0 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #1e1e20;
+    --color-sheet: #2a2a2d;
+    --color-well: #333336;
+    --color-ink: #f5f5f7;
+    --color-ink-soft: #c2c2c7;
+    --color-muted: #8e8e93;
+    --color-line: #3a3a3d;
+    --color-accent: #0a84ff;
+    --color-accent-strong: #409cff;
+    --color-accent-soft: #10284a;
+    --color-signal: #ff5b51;
+    --color-signal-soft: #3d1d1b;
+    --color-warn: #ffa63d;
+    --color-warn-soft: #3a2810;
+    --color-ok: #3ccf66;
+    --color-ok-soft: #14301c;
+    --color-violet: #c77dff;
+    --color-violet-soft: #2e1b3a;
+    --color-sidebar: rgb(44 44 48 / 0.72);
+    --shadow-window:
+      0 0 0 0.5px rgb(255 255 255 / 0.14), 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 8px 20px -8px rgb(0 0 0 / 0.5);
+    --shadow-panel: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 6px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-control: 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 1px 1.5px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+  }
 }
 
 @layer base {
   html {
     background: var(--color-paper);
     color: var(--color-ink);
-    font-feature-settings: "ss01", "cv11";
+    color-scheme: light dark;
+    -webkit-font-smoothing: antialiased;
+    font-size: 15px;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      font-size: 14px;
+    }
   }
 
   ::selection {
-    background: var(--color-signal-soft);
+    background: color-mix(in srgb, var(--color-accent) 28%, transparent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 2px;
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+    outline-offset: 1px;
+    border-radius: 6px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
   }
 }
 
+@layer components {
+  /* Large titles in the system font read best a touch heavier and tighter. */
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.022em;
+  }
+}
+
+/* Small section label, like the headers in a macOS sidebar or inspector. */
 @utility eyebrow {
-  @apply text-[0.6875rem] font-medium tracking-[0.14em] text-muted uppercase;
+  @apply text-[0.8125rem] font-semibold text-muted;
 }
 
 @utility field {
@@ -45,33 +119,67 @@
 }
 
 @utility label {
-  @apply text-sm font-medium text-ink-soft;
+  @apply text-[0.8125rem] font-medium text-ink-soft;
 }
 
 @utility input {
-  @apply w-full rounded-none border-0 border-b border-line bg-transparent px-0 py-2 text-base text-ink transition-colors placeholder:text-muted/70 hover:border-ink-soft focus:border-ink focus:shadow-[0_1px_0_0_var(--color-ink)] focus:outline-none;
+  @apply w-full rounded-lg bg-paper px-2.5 py-1.5 text-[0.9375rem] text-ink shadow-control transition-shadow placeholder:text-muted focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_45%,transparent)] focus:outline-none;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.875rem] font-medium whitespace-nowrap transition-[background-color,box-shadow,color] select-none disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-primary {
-  @apply btn bg-ink text-sheet hover:bg-ink-soft;
+  @apply btn bg-accent text-white shadow-[0_1px_1.5px_rgb(0_0_0/0.12)] hover:bg-accent-strong;
 }
 
 @utility btn-quiet {
-  @apply btn border border-line text-ink hover:border-ink;
+  @apply btn bg-paper text-ink shadow-control hover:bg-sheet;
 }
 
 @utility btn-danger {
   @apply btn text-signal hover:bg-signal-soft;
 }
 
+/* Borderless icon button, like the ones in a macOS toolbar. */
+@utility btn-icon {
+  @apply inline-flex size-8 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-well hover:text-ink;
+}
+
 @utility link {
-  @apply underline decoration-line underline-offset-4 transition-colors hover:decoration-ink;
+  @apply text-accent transition-colors hover:text-accent-strong hover:underline;
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Grouped inset section, as in System Settings. */
+@utility group-box {
+  @apply rounded-xl bg-sheet;
+}
+
+/* Translucent material for sidebars and toolbars. */
+@utility glass {
+  background: var(--color-sidebar);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog {
+    animation: none !important;
+  }
 }

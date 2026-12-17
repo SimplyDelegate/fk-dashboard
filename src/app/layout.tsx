@@ -1,18 +1,12 @@
-import type { Metadata } from "next";
-import { Geist, Instrument_Serif } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-// Geist for interface text: neutral, very legible at small sizes.
-const geist = Geist({
-  variable: "--font-geist",
+// On Apple devices the system font (SF Pro) is used via -apple-system.
+// Inter is the free fallback everywhere else and keeps the look consistent.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-});
-
-// Instrument Serif for the large figures: gives the KPIs a ledger-like weight.
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -24,9 +18,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f0f0f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#2c2c30" },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${geist.variable} ${instrumentSerif.variable} antialiased`}>
+    <html lang="de" className={inter.variable}>
       <body className="min-h-dvh font-sans">{children}</body>
     </html>
   );

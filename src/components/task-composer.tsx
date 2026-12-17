@@ -28,7 +28,7 @@ export function TaskComposer({
   const [ownerId, setOwnerId] = useState(defaultOwnerId);
 
   return (
-    <form action={formAction} className="border-b border-ink pb-3">
+    <form action={formAction} className="border-b border-line pb-3">
       <div className="flex flex-col gap-x-5 gap-y-3 lg:flex-row lg:items-end">
         <div className="field flex-1">
           <label htmlFor="task-title" className="sr-only">Neue Aufgabe</label>

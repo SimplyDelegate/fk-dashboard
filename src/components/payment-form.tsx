@@ -25,7 +25,7 @@ export function PaymentForm({
     <form action={formAction} className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
       <div className="field">
         <label htmlFor="amount" className="label">Betrag in €</label>
-        <input id="amount" name="amount" required inputMode="decimal" className="input tabular font-display text-3xl" placeholder="0" />
+        <input id="amount" name="amount" required inputMode="decimal" className="input tabular text-xl font-semibold" placeholder="0" />
       </div>
       <div className="field">
         <label htmlFor="paid_on" className="label">Eingegangen am</label>

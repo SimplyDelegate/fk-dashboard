@@ -77,7 +77,7 @@ async function Dashboard() {
   const focusItems: WorkItem[] = [
     ...(focusCompanies.data ?? []).map((c) => ({
       key: `c-${c.id}`,
-      href: `/firmen/${c.id}`,
+      href: `/firmen?lead=${c.id}`,
       kind: "Firma" as const,
       title: c.name,
       context: c.status === "lead" ? "Lead" : null,
@@ -102,7 +102,7 @@ async function Dashboard() {
   const dueItems: WorkItem[] = [
     ...(dueCompanies.data ?? []).map((c) => ({
       key: `c-${c.id}`,
-      href: `/firmen/${c.id}`,
+      href: `/firmen?lead=${c.id}`,
       kind: "Firma" as const,
       title: c.name,
       context: null,
@@ -155,7 +155,7 @@ async function Dashboard() {
 function DashboardSkeleton() {
   return (
     <div aria-busy="true" aria-label="Übersicht lädt" className="space-y-16">
-      <div className="h-14 animate-pulse border-b border-ink bg-line/30" />
+      <div className="h-14 animate-pulse rounded-xl bg-well" />
       <div className="grid gap-8 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-32 animate-pulse bg-line/30" />

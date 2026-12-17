@@ -59,7 +59,7 @@ async function Revenue({ searchParams }: { searchParams: PageProps<"/umsatz">["s
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="monat-title" className="eyebrow">{month.label}</h2>
-            <p className="mt-2 font-display text-6xl leading-none tabular">{formatEuro(total)}</p>
+            <p className="mt-2 font-display text-5xl leading-none tabular">{formatEuro(total)}</p>
             {goal > 0 ? (
               <p className="mt-2 text-sm text-ink-soft tabular">
                 {Math.round((total / goal) * 100)} % von {formatEuro(goal)} Ziel
@@ -79,9 +79,9 @@ async function Revenue({ searchParams }: { searchParams: PageProps<"/umsatz">["s
         </div>
 
         {payments.data.length === 0 ? (
-          <p className="mt-8 border-t border-ink pt-6 text-ink-soft">Keine Zahlungen in diesem Monat.</p>
+          <p className="mt-8 border-t border-line pt-6 text-ink-soft">Keine Zahlungen in diesem Monat.</p>
         ) : (
-          <ul className="mt-8 divide-y divide-line border-t border-ink">
+          <ul className="mt-8 divide-y divide-line border-t border-line">
             {payments.data.map((p) => (
               <li key={p.id} className="grid grid-cols-[auto_1fr_auto_auto] items-baseline gap-x-4 py-3.5">
                 <time dateTime={p.paid_on} className="text-sm text-muted tabular">{formatDate(p.paid_on)}</time>
@@ -106,7 +106,7 @@ async function Revenue({ searchParams }: { searchParams: PageProps<"/umsatz">["s
 
       <aside className="space-y-12">
         <section aria-labelledby="neu-title">
-          <h2 id="neu-title" className="border-b border-ink pb-2 font-display text-2xl">Zahlung eintragen</h2>
+          <h2 id="neu-title" className="border-b border-line pb-2 font-display text-lg">Zahlung eintragen</h2>
           <div className="mt-6">
             {companies.length === 0 ? (
               <p className="text-sm text-ink-soft">
@@ -118,7 +118,7 @@ async function Revenue({ searchParams }: { searchParams: PageProps<"/umsatz">["s
           </div>
         </section>
         <section aria-labelledby="ziel-title">
-          <h2 id="ziel-title" className="border-b border-ink pb-2 font-display text-2xl">Monatsziel</h2>
+          <h2 id="ziel-title" className="border-b border-line pb-2 font-display text-lg">Monatsziel</h2>
           <div className="mt-6">
             <GoalForm goalCents={goal} />
           </div>
