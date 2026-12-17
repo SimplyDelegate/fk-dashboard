@@ -5,7 +5,7 @@ import { updateLead } from "@/app/actions/leads";
 import { FormError } from "@/components/form-error";
 import { SubmitButton } from "@/components/submit-button";
 import { initialActionState, type ActionState } from "@/lib/action-state";
-import { NEXT_STEP_KIND_LABEL, PRIORITIES, type NextStepKind } from "@/lib/crm";
+import { LEAD_CHANNELS, LEAD_CHANNEL_LABEL, NEXT_STEP_KIND_LABEL, PRIORITIES, type NextStepKind } from "@/lib/crm";
 import { COMPANY_STATUSES, COMPANY_STATUS_LABEL } from "@/lib/labels";
 import type { Member } from "@/lib/dal";
 import type { LeadDetail } from "@/lib/leads";
@@ -115,6 +115,14 @@ export function LeadForm({ lead, members }: { lead: LeadDetail; members: Member[
         </InspectorRow>
         <InspectorRow label="Größe" htmlFor={field("size_hint")}>
           <input id={field("size_hint")} name="size_hint" defaultValue={lead.size_hint ?? ""} placeholder="z. B. 2 GF, seit 1950" className={rowInput} />
+        </InspectorRow>
+        <InspectorRow label="Bereich" htmlFor={field("channel")}>
+          <select id={field("channel")} name="channel" defaultValue={lead.channel ?? ""} className={rowInput}>
+            <option value="">Keiner</option>
+            {LEAD_CHANNELS.map((c) => (
+              <option key={c} value={c}>{LEAD_CHANNEL_LABEL[c]}</option>
+            ))}
+          </select>
         </InspectorRow>
         <InspectorRow label="Quelle" htmlFor={field("source")}>
           <input id={field("source")} name="source" defaultValue={lead.source ?? ""} placeholder="z. B. Empfehlung, Flyer" className={rowInput} />

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
-import { ChartIcon, ChecklistIcon, FolderIcon, HomeIcon, PeopleIcon, PhoneIcon } from "./icons";
+import { ChartIcon, ChecklistIcon, FolderIcon, HomeIcon, LetterIcon, PeopleIcon, PhoneIcon } from "./icons";
 
 type NavItem = { href: string; label: string; icon: ComponentType<{ size?: number }> };
 
@@ -11,6 +11,7 @@ const ITEMS: NavItem[] = [
   { href: "/", label: "Übersicht", icon: HomeIcon },
   { href: "/firmen", label: "Kunden", icon: PeopleIcon },
   { href: "/firmen/anrufe", label: "Anrufe", icon: PhoneIcon },
+  { href: "/firmen/e-rechnung", label: "E-Rechnung", icon: LetterIcon },
   { href: "/aufgaben", label: "Aufgaben", icon: ChecklistIcon },
   { href: "/projekte", label: "Projekte", icon: FolderIcon },
   { href: "/umsatz", label: "Umsatz", icon: ChartIcon },

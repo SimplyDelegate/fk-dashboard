@@ -5,14 +5,28 @@ import { redirect } from "next/navigation";
 import { requireMember } from "@/lib/dal";
 import { describeDbError, type ActionState } from "@/lib/action-state";
 import { checkbox, httpUrl, isoDate, text, uuid } from "@/lib/form";
-import { addWorkdays, isCallOutcome, isLeadStage, isLoggableKind, isNextStepKind, isPriority, RETRY_AFTER_WORKDAYS } from "@/lib/crm";
+import { addWorkdays, isCallOutcome, isLeadChannel, isLeadStage, MAILING_NOTE, isLoggableKind, isNextStepKind, isPriority, RETRY_AFTER_WORKDAYS } from "@/lib/crm";
 import { todayIso } from "@/lib/dates";
 import { isCompanyStatus } from "@/lib/labels";
 
 /** Only list pages may be returned to after creating a lead. */
 function returnPath(formData: FormData): string {
   const value = text(formData, "return_to");
-  return value === "/firmen/anrufe" ? value : "/firmen";
+  return value === "/firmen/anrufe" || value === "/firmen/e-rechnung" ? value : "/firmen";
+}
+
+/** "" means: belongs to neither the call list nor the mailing. */
+function channel(formData: FormData): "phone" | "mail" | null | "invalid" {
+  const value = text(formData, "channel");
+  if (!value) return null;
+  return isLeadChannel(value) ? value : "invalid";
+}
+
+function selectedIds(formData: FormData): string[] {
+  return formData
+    .getAll("ids")
+    .filter((v): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v))
+    .slice(0, 500);
 }
 
 function salutation(formData: FormData): "Herr" | "Frau" | null {
@@ -52,12 +66,15 @@ export async function createLead(_prev: ActionState, formData: FormData): Promis
   if (priority && !isPriority(priority)) return { error: "Ungültige Priorität." };
   if (kind && !isNextStepKind(kind)) return { error: "Ungültige Art des nächsten Schritts." };
   if (site === "invalid") return { error: "Die Website ist keine gültige Adresse." };
+  const leadChannel = channel(formData);
+  if (leadChannel === "invalid") return { error: "Ungültiger Bereich." };
 
   const { data, error } = await supabase
     .from("companies")
     .insert({
       name,
       status: "lead",
+      channel: leadChannel,
       priority: priority as "A" | "B" | "C" | null,
       industry: text(formData, "industry"),
       city: text(formData, "city"),
@@ -107,12 +124,15 @@ export async function updateLead(_prev: ActionState, formData: FormData): Promis
   if (kind && !isNextStepKind(kind)) return { error: "Ungültige Art des nächsten Schritts." };
   if (site === "invalid") return { error: "Die Website ist keine gültige Adresse." };
   if (driveUrl === "invalid") return { error: "Der Drive-Link ist keine gültige Adresse." };
+  const leadChannel = channel(formData);
+  if (leadChannel === "invalid") return { error: "Ungültiger Bereich." };
 
   const { error } = await supabase
     .from("companies")
     .update({
       name,
       status,
+      channel: leadChannel,
       priority: priority as "A" | "B" | "C" | null,
       industry: text(formData, "industry"),
       legal_form: text(formData, "legal_form"),
@@ -315,23 +335,20 @@ export async function logCall(_prev: ActionState, formData: FormData): Promise<A
 /** Puts one or many leads on the call list, due today unless a date is already set. */
 export async function addToCallList(formData: FormData): Promise<void> {
   const { supabase } = await requireMember();
-  const ids = formData
-    .getAll("ids")
-    .filter((v): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v))
-    .slice(0, 500);
+  const ids = selectedIds(formData);
   if (ids.length === 0) return;
 
   const today = todayIso();
   const base = supabase.from("companies");
   const withoutDate = await base
-    .update({ next_step_kind: "call", next_step_due: today })
+    .update({ channel: "phone", next_step_kind: "call", next_step_due: today })
     .in("id", ids)
     .eq("do_not_contact", false)
     .is("next_step_due", null);
   if (withoutDate.error) throw new Error(describeDbError(withoutDate.error));
   const withDate = await supabase
     .from("companies")
-    .update({ next_step_kind: "call" })
+    .update({ channel: "phone", next_step_kind: "call" })
     .in("id", ids)
     .eq("do_not_contact", false)
     .not("next_step_due", "is", null);
@@ -349,5 +366,35 @@ export async function removeFromCallList(formData: FormData): Promise<void> {
     .update({ next_step_kind: null, next_step: null, next_step_due: null, call_attempts: 0 })
     .eq("id", id);
   if (error) throw new Error(describeDbError(error));
+  done();
+}
+
+/**
+ * Records that the E-Rechnung flyer went out today. Each lead gets a letter
+ * activity (the trigger stamps last_mailed_on); new leads move to "contacted".
+ * Leads with a Werbewiderspruch are skipped.
+ */
+export async function markMailed(formData: FormData): Promise<void> {
+  const { supabase } = await requireMember();
+  const ids = selectedIds(formData);
+  if (ids.length === 0) return;
+
+  const allowed = await supabase.from("companies").select("id").in("id", ids).eq("do_not_contact", false);
+  if (allowed.error) throw new Error(describeDbError(allowed.error));
+  const targets = allowed.data.map((row) => row.id);
+  if (targets.length === 0) return;
+
+  const inserted = await supabase
+    .from("activities")
+    .insert(targets.map((company_id) => ({ company_id, kind: "letter" as const, body: MAILING_NOTE })));
+  if (inserted.error) throw new Error(describeDbError(inserted.error));
+
+  const staged = await supabase
+    .from("companies")
+    .update({ lead_stage: "contacted" })
+    .in("id", targets)
+    .eq("lead_stage", "new");
+  if (staged.error) throw new Error(describeDbError(staged.error));
+
   done();
 }

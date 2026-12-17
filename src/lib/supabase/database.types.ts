@@ -103,11 +103,13 @@ export type Database = {
       companies: {
         Row: {
           call_attempts: number;
+          channel: Database["public"]["Enums"]["lead_channel"] | null;
           city: string | null;
           do_not_contact: boolean;
           email: string | null;
           industry: string | null;
           last_activity_at: string | null;
+          last_mailed_on: string | null;
           lead_stage: Database["public"]["Enums"]["lead_stage"];
           legal_form: string | null;
           lost_reason: string | null;
@@ -137,11 +139,13 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           call_attempts?: number;
+          channel?: Database["public"]["Enums"]["lead_channel"] | null;
           city?: string | null;
           do_not_contact?: boolean;
           email?: string | null;
           industry?: string | null;
           last_activity_at?: string | null;
+          last_mailed_on?: string | null;
           lead_stage?: Database["public"]["Enums"]["lead_stage"];
           legal_form?: string | null;
           lost_reason?: string | null;
@@ -170,11 +174,13 @@ export type Database = {
         };
         Update: {
           call_attempts?: number;
+          channel?: Database["public"]["Enums"]["lead_channel"] | null;
           city?: string | null;
           do_not_contact?: boolean;
           email?: string | null;
           industry?: string | null;
           last_activity_at?: string | null;
+          last_mailed_on?: string | null;
           lead_stage?: Database["public"]["Enums"]["lead_stage"];
           legal_form?: string | null;
           lost_reason?: string | null;
@@ -469,6 +475,7 @@ export type Database = {
       activity_kind: "note" | "call" | "email" | "letter" | "meeting" | "stage_change";
       call_outcome: "reached" | "no_answer" | "callback" | "not_interested";
       company_status: "lead" | "customer" | "inactive";
+      lead_channel: "phone" | "mail";
       lead_stage: "new" | "contacted" | "meeting" | "proposal" | "won" | "lost";
       next_step_kind: "call" | "email" | "meeting" | "other";
       project_status: "planned" | "active" | "waiting" | "done";
@@ -605,6 +612,7 @@ export const Constants = {
       activity_kind: ["note", "call", "email", "letter", "meeting", "stage_change"],
       call_outcome: ["reached", "no_answer", "callback", "not_interested"],
       company_status: ["lead", "customer", "inactive"],
+      lead_channel: ["phone", "mail"],
       lead_stage: ["new", "contacted", "meeting", "proposal", "won", "lost"],
       next_step_kind: ["call", "email", "meeting", "other"],
       project_status: ["planned", "active", "waiting", "done"],

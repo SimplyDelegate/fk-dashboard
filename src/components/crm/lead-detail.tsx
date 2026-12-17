@@ -1,8 +1,8 @@
-import { addToCallList, removeFromCallList } from "@/app/actions/leads";
-import { BlockIcon, GlobeIcon, PhoneIcon, PinIcon } from "@/components/icons";
+import { addToCallList, markMailed, removeFromCallList } from "@/app/actions/leads";
+import { BlockIcon, GlobeIcon, LetterIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
-import { MAX_CALL_ATTEMPTS, telHref, websiteHref, websiteLabel } from "@/lib/crm";
-import { formatAgo, formatDate } from "@/lib/dates";
+import { LEAD_CHANNEL_LABEL, MAX_CALL_ATTEMPTS, telHref, websiteHref, websiteLabel } from "@/lib/crm";
+import { formatAgo, formatDate, formatShortDate } from "@/lib/dates";
 import type { Member } from "@/lib/dal";
 import type { LeadDetail } from "@/lib/leads";
 import { ActivityComposer } from "./activity-composer";
@@ -28,7 +28,16 @@ export function LeadActions({ lead }: { lead: LeadDetail }) {
             Anrufen
           </a>
         ) : null}
-        {lead.do_not_contact ? null : onCallList ? (
+        {lead.channel === "mail" && !lead.do_not_contact ? (
+          <form action={markMailed}>
+            <input type="hidden" name="ids" value={lead.id} />
+            <SubmitButton className="btn-quiet" pendingLabel="Trägt ein …">
+              <LetterIcon size={14} />
+              Flyer heute versendet
+            </SubmitButton>
+          </form>
+        ) : null}
+        {lead.do_not_contact || lead.channel === "mail" ? null : onCallList ? (
           <form action={removeFromCallList}>
             <input type="hidden" name="id" value={lead.id} />
             <SubmitButton className="btn-quiet" pendingLabel="Entfernt …">Von der Anrufliste</SubmitButton>
@@ -57,6 +66,12 @@ export function LeadDetailView({ lead, members, today }: { lead: LeadDetail; mem
             <StageBadge stage={lead.lead_stage} />
             {lead.industry ? <span className="text-[0.8125rem] text-ink-soft">{lead.industry}</span> : null}
             {lead.legal_form ? <span className="text-[0.8125rem] text-muted">· {lead.legal_form}</span> : null}
+            {lead.channel ? (
+              <span className="rounded-full bg-well px-2 py-0.5 text-[0.75rem] font-medium text-ink-soft">{LEAD_CHANNEL_LABEL[lead.channel]}</span>
+            ) : null}
+            {lead.last_mailed_on ? (
+              <span className="text-[0.8125rem] text-muted">· Flyer am {formatShortDate(lead.last_mailed_on)}</span>
+            ) : null}
           </div>
           <h2 className="font-display text-[1.625rem] leading-tight">{lead.name}</h2>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">

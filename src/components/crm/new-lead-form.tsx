@@ -5,12 +5,13 @@ import { createLead } from "@/app/actions/leads";
 import { FormError } from "@/components/form-error";
 import { SubmitButton } from "@/components/submit-button";
 import { initialActionState } from "@/lib/action-state";
-import { NEXT_STEP_KIND_LABEL, PRIORITIES, type NextStepKind } from "@/lib/crm";
+import { LEAD_CHANNELS, LEAD_CHANNEL_LABEL, NEXT_STEP_KIND_LABEL, PRIORITIES, type NextStepKind } from "@/lib/crm";
 import type { Member } from "@/lib/dal";
 import { InspectorGroup, InspectorRow, rowInput } from "./inspector";
 
 /** Short form: what you need to call someone. Everything else later in the window. */
 export function NewLeadForm({ members, defaultOwnerId, returnTo }: { members: Member[]; defaultOwnerId: string; returnTo: string }) {
+  const channel = returnTo === "/firmen/anrufe" ? "phone" : returnTo === "/firmen/e-rechnung" ? "mail" : "";
   const [state, formAction] = useActionState(createLead, initialActionState);
   const kinds = Object.keys(NEXT_STEP_KIND_LABEL) as NextStepKind[];
 
@@ -73,6 +74,14 @@ export function NewLeadForm({ members, defaultOwnerId, returnTo }: { members: Me
             ))}
           </select>
         </InspectorRow>
+        <InspectorRow label="Bereich" htmlFor="new-channel">
+          <select id="new-channel" name="channel" defaultValue={channel} className={rowInput}>
+            <option value="">Keiner</option>
+            {LEAD_CHANNELS.map((c) => (
+              <option key={c} value={c}>{LEAD_CHANNEL_LABEL[c]}</option>
+            ))}
+          </select>
+        </InspectorRow>
         <InspectorRow label="Quelle" htmlFor="new-source">
           <input id="new-source" name="source" placeholder="z. B. Empfehlung" className={rowInput} />
         </InspectorRow>
@@ -81,7 +90,7 @@ export function NewLeadForm({ members, defaultOwnerId, returnTo }: { members: Me
       <InspectorGroup title="Nächster Schritt">
         <InspectorRow label="Was" htmlFor="new-next">
           <div className="flex gap-1.5">
-            <select name="next_step_kind" aria-label="Art" defaultValue="call" className={`${rowInput} w-28 shrink-0`}>
+            <select name="next_step_kind" aria-label="Art" defaultValue={channel === "phone" ? "call" : ""} className={`${rowInput} w-28 shrink-0`}>
               <option value="">Art …</option>
               {kinds.map((k) => (
                 <option key={k} value={k}>{NEXT_STEP_KIND_LABEL[k]}</option>

@@ -3,37 +3,52 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { addToCallList } from "@/app/actions/leads";
 import { DueDate } from "@/components/due-date";
 import { FocusMark } from "@/components/focus-mark";
-import { BlockIcon, ChevronIcon, PhoneIcon } from "@/components/icons";
+import { BlockIcon, ChevronIcon, LetterIcon, PhoneIcon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { formatAgo } from "@/lib/dates";
 import { STALE_AFTER_DAYS } from "@/lib/crm";
-import type { LeadRow, LeadSort } from "@/lib/leads";
+import type { LeadRow, LeadSort, ListMode } from "@/lib/leads";
+import { LEAD_CHANNEL_LABEL } from "@/lib/crm";
+import { addToCallList, markMailed } from "@/app/actions/leads";
+import { formatShortDate } from "@/lib/dates";
 import { NextStep, OwnerAvatar, PriorityBadge, StageBadge } from "./badges";
 
 export type SortLink = { href: string; active: boolean; dir: "asc" | "desc" };
 
 type Column = { key: string; label: string; sort?: LeadSort; className?: string };
 
-const COLUMNS: Column[] = [
-  { key: "name", label: "Firma", sort: "name" },
-  { key: "prio", label: "Prio", sort: "prio", className: "w-14 text-center" },
-  { key: "stufe", label: "Stufe", sort: "stufe", className: "w-28" },
-  { key: "kontakt", label: "Ansprechpartner", className: "w-56" },
-  { key: "schritt", label: "Nächster Schritt", className: "w-48" },
-  { key: "faellig", label: "Fällig", sort: "faellig", className: "w-40" },
-  { key: "letzter", label: "Letzter Kontakt", sort: "kontakt", className: "w-28" },
-  { key: "wer", label: "", className: "w-10" },
-];
+const COLUMNS: Record<ListMode, Column[]> = {
+  register: [
+    { key: "name", label: "Firma", sort: "name" },
+    { key: "prio", label: "Prio", sort: "prio", className: "w-14 text-center" },
+    { key: "stufe", label: "Stufe", sort: "stufe", className: "w-28" },
+    { key: "kontakt", label: "Ansprechpartner", className: "w-56" },
+    { key: "schritt", label: "Nächster Schritt", className: "w-48" },
+    { key: "faellig", label: "Fällig", sort: "faellig", className: "w-40" },
+    { key: "letzter", label: "Letzter Kontakt", sort: "kontakt", className: "w-28" },
+    { key: "wer", label: "", className: "w-10" },
+  ],
+  mail: [
+    { key: "name", label: "Firma", sort: "name" },
+    { key: "prio", label: "Prio", sort: "prio", className: "w-14 text-center" },
+    { key: "stufe", label: "Stufe", sort: "stufe", className: "w-28" },
+    { key: "kontakt", label: "Ansprechpartner", className: "w-64" },
+    { key: "versand", label: "Flyer", className: "w-36" },
+    { key: "letzter", label: "Letzter Kontakt", sort: "kontakt", className: "w-28" },
+    { key: "wer", label: "", className: "w-10" },
+  ],
+};
 
 export function LeadTable({
   rows,
   today,
   hrefFor,
   sortLinks,
+  variant = "register",
 }: {
+  variant?: ListMode;
   rows: LeadRow[];
   today: string;
   /** Link that opens a lead's window, keeping the list state. Keyed by lead id. */
@@ -101,7 +116,7 @@ export function LeadTable({
                   className="size-3.5 align-middle"
                 />
               </th>
-              {COLUMNS.map((column) => {
+              {COLUMNS[variant].map((column) => {
                 const link = column.sort ? sortLinks[column.sort] : undefined;
                 return (
                   <th
@@ -154,49 +169,9 @@ export function LeadTable({
                       className="size-3.5 align-middle"
                     />
                   </td>
-                  <td className="py-1.5 pr-3">
-                    <Link href={hrefFor[row.id]} scroll={false} className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
-                      {row.is_focus ? <FocusMark /> : null}
-                      <span className="truncate">{row.name}</span>
-                      {row.do_not_contact ? (
-                        <span title="Werbewiderspruch: nicht kontaktieren" className="shrink-0 text-signal">
-                          <BlockIcon size={13} />
-                          <span className="sr-only">Nicht kontaktieren</span>
-                        </span>
-                      ) : null}
-                    </Link>
-                    <span className="block truncate text-xs text-muted">
-                      {[row.industry, row.city].filter(Boolean).join(" · ") || "\u00a0"}
-                    </span>
-                  </td>
-                  <td className="pr-3 text-center">
-                    <PriorityBadge priority={row.priority} />
-                  </td>
-                  <td className="pr-3">
-                    <StageBadge stage={row.lead_stage} />
-                  </td>
-                  <td className="py-1.5 pr-3">
-                    {row.contact?.name ? (
-                      <>
-                        <span className="block truncate">{row.contact.name}</span>
-                        <PhoneLine phone={row.contact.phone ?? row.phone} />
-                      </>
-                    ) : (
-                      <PhoneLine phone={row.phone} fallback />
-                    )}
-                  </td>
-                  <td className="pr-3 text-ink-soft">
-                    <NextStep kind={row.next_step_kind} text={row.next_step} />
-                  </td>
-                  <td className="pr-3">
-                    <DueDate due={row.next_step_due} today={today} />
-                  </td>
-                  <td className={`pr-3 tabular ${stale ? "font-medium text-warn" : "text-ink-soft"}`}>
-                    {row.last_activity_at ? formatAgo(row.last_activity_at, today) : <span className="text-muted">nie</span>}
-                  </td>
-                  <td className="pr-3">
-                    <OwnerAvatar name={row.owner?.name} />
-                  </td>
+                  {COLUMNS[variant].map((column) => (
+                    <Cell key={column.key} column={column.key} row={row} today={today} href={hrefFor[row.id]} stale={stale} showChannel={variant === "register"} />
+                  ))}
                 </tr>
               );
             })}
@@ -219,7 +194,15 @@ export function LeadTable({
               <span className="flex flex-col items-end gap-1">
                 <StageBadge stage={row.lead_stage} />
                 <span className="text-xs">
-                  <DueDate due={row.next_step_due} today={today} />
+                  {variant === "mail" ? (
+                    row.last_mailed_on ? (
+                      <span className="text-ok tabular">Flyer {formatShortDate(row.last_mailed_on)}</span>
+                    ) : (
+                      <span className="text-muted">Flyer offen</span>
+                    )
+                  ) : (
+                    <DueDate due={row.next_step_due} today={today} />
+                  )}
                 </span>
               </span>
             </Link>
@@ -232,7 +215,7 @@ export function LeadTable({
         <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4">
           <form
             action={async (formData) => {
-              await addToCallList(formData);
+              await (variant === "mail" ? markMailed(formData) : addToCallList(formData));
               setSelected(new Set());
             }}
             className="glass pointer-events-auto flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-4 text-[0.8125rem] shadow-window"
@@ -244,15 +227,127 @@ export function LeadTable({
             <button type="button" onClick={() => setSelected(new Set())} className="text-accent hover:underline">
               Aufheben
             </button>
-            <SubmitButton pendingLabel="Wird gesetzt …">
-              <PhoneIcon size={14} />
-              Auf die Anrufliste
-            </SubmitButton>
+            {variant === "mail" ? (
+              <SubmitButton pendingLabel="Wird eingetragen …">
+                <LetterIcon size={14} />
+                Flyer heute versendet
+              </SubmitButton>
+            ) : (
+              <SubmitButton pendingLabel="Wird gesetzt …">
+                <PhoneIcon size={14} />
+                Auf die Anrufliste
+              </SubmitButton>
+            )}
           </form>
         </div>
       ) : null}
     </>
   );
+}
+
+function Cell({
+  column,
+  row,
+  today,
+  href,
+  stale,
+  showChannel,
+}: {
+  column: string;
+  row: LeadRow;
+  today: string;
+  href: string;
+  stale: boolean;
+  showChannel: boolean;
+}) {
+  switch (column) {
+    case "name":
+      return (
+        <td className="py-1.5 pr-3">
+          <Link href={href} scroll={false} className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
+            {row.is_focus ? <FocusMark /> : null}
+            <span className="truncate">{row.name}</span>
+            {row.do_not_contact ? (
+              <span title="Werbewiderspruch: nicht kontaktieren" className="shrink-0 text-signal">
+                <BlockIcon size={13} />
+                <span className="sr-only">Nicht kontaktieren</span>
+              </span>
+            ) : null}
+          </Link>
+          <span className="block truncate text-xs text-muted">
+            {[row.industry, row.city, showChannel && row.channel ? LEAD_CHANNEL_LABEL[row.channel] : null].filter(Boolean).join(" · ") || "\u00a0"}
+          </span>
+        </td>
+      );
+    case "prio":
+      return (
+        <td className="pr-3 text-center">
+          <PriorityBadge priority={row.priority} />
+        </td>
+      );
+    case "stufe":
+      return (
+        <td className="pr-3">
+          <StageBadge stage={row.lead_stage} />
+        </td>
+      );
+    case "kontakt":
+      return (
+        <td className="py-1.5 pr-3">
+          {row.contact?.name ? (
+            <>
+              <span className="block truncate">{row.contact.name}</span>
+              {showChannel ? (
+                <PhoneLine phone={row.contact.phone ?? row.phone} />
+              ) : (
+                <span className="block truncate text-xs text-muted">{row.contact.role ?? "\u00a0"}</span>
+              )}
+            </>
+          ) : (
+            <PhoneLine phone={row.phone} fallback />
+          )}
+        </td>
+      );
+    case "schritt":
+      return (
+        <td className="pr-3 text-ink-soft">
+          <NextStep kind={row.next_step_kind} text={row.next_step} />
+        </td>
+      );
+    case "faellig":
+      return (
+        <td className="pr-3">
+          <DueDate due={row.next_step_due} today={today} />
+        </td>
+      );
+    case "versand":
+      return (
+        <td className="pr-3">
+          {row.last_mailed_on ? (
+            <span className="inline-flex items-center gap-1.5 text-ok">
+              <LetterIcon size={13} />
+              <span className="tabular">{formatShortDate(row.last_mailed_on)}</span>
+            </span>
+          ) : (
+            <span className="text-muted">offen</span>
+          )}
+        </td>
+      );
+    case "letzter":
+      return (
+        <td className={`pr-3 tabular ${stale ? "font-medium text-warn" : "text-ink-soft"}`}>
+          {row.last_activity_at ? formatAgo(row.last_activity_at, today) : <span className="text-muted">nie</span>}
+        </td>
+      );
+    case "wer":
+      return (
+        <td className="pr-3">
+          <OwnerAvatar name={row.owner?.name} />
+        </td>
+      );
+    default:
+      return <td />;
+  }
 }
 
 function PhoneLine({ phone, fallback = false }: { phone: string | null; fallback?: boolean }) {

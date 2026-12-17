@@ -4,8 +4,10 @@ import { addDays, todayIso } from "@/lib/dates";
 import {
   OPEN_STAGES,
   STALE_AFTER_DAYS,
+  isLeadChannel,
   isLeadStage,
   isPriority,
+  type LeadChannel,
   type ActivityKind,
   type CallOutcome,
   type LeadStage,
@@ -17,7 +19,8 @@ import type { CompanyStatus } from "@/lib/labels";
 // Views (the tabs above the list)
 // ---------------------------------------------------------------------------
 
-export const LEAD_VIEWS = [
+/** Tabs of the customer register (/firmen). */
+export const REGISTER_VIEWS = [
   { value: "leads", label: "Offene Leads" },
   { value: "heute", label: "Heute dran" },
   { value: "ohne-schritt", label: "Ohne nächsten Schritt" },
@@ -27,11 +30,25 @@ export const LEAD_VIEWS = [
   { value: "alle", label: "Alle" },
 ] as const;
 
-export type LeadView = (typeof LEAD_VIEWS)[number]["value"];
+/** Tabs of the e-invoice mailing, mirroring the statuses of the original sheet. */
+export const MAIL_VIEWS = [
+  { value: "offen", label: "Offen" },
+  { value: "versendet", label: "Versendet" },
+  { value: "rueckmeldung", label: "Rückmeldung" },
+  { value: "kein-interesse", label: "Kein Interesse" },
+  { value: "widerspruch", label: "Widerspruch" },
+  { value: "alle", label: "Alle" },
+] as const;
 
-export function isLeadView(value: unknown): value is LeadView {
-  return typeof value === "string" && LEAD_VIEWS.some((v) => v.value === value);
+export type ListMode = "register" | "mail";
+
+export type LeadView = (typeof REGISTER_VIEWS)[number]["value"] | (typeof MAIL_VIEWS)[number]["value"];
+
+export function viewsFor(mode: ListMode): readonly { value: LeadView; label: string }[] {
+  return mode === "mail" ? MAIL_VIEWS : REGISTER_VIEWS;
 }
+
+const DEFAULT_VIEW: Record<ListMode, LeadView> = { register: "leads", mail: "offen" };
 
 export const LEAD_SORTS = ["name", "prio", "stufe", "faellig", "kontakt", "ort"] as const;
 export type LeadSort = (typeof LEAD_SORTS)[number];
@@ -43,6 +60,7 @@ export function isLeadSort(value: unknown): value is LeadSort {
 export const PAGE_SIZE = 100;
 
 export type LeadQuery = {
+  mode: ListMode;
   view: LeadView;
   q: string | null;
   sort: LeadSort | null;
@@ -51,12 +69,12 @@ export type LeadQuery = {
   priority: string | null;
   stage: LeadStage | null;
   industry: string | null;
-  source: string | null;
+  channel: LeadChannel | null;
   owner: string | null;
 };
 
 /** Reads the list state from the URL. Unknown values fall back to defaults. */
-export function parseLeadQuery(params: Record<string, string | string[] | undefined>): LeadQuery {
+export function parseLeadQuery(params: Record<string, string | string[] | undefined>, mode: ListMode): LeadQuery {
   const one = (key: string) => {
     const value = params[key];
     return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
@@ -65,8 +83,11 @@ export function parseLeadQuery(params: Record<string, string | string[] | undefi
   const priority = one("prio");
   const stage = one("stufe");
   const owner = one("wer");
+  const view = one("ansicht");
+  const channel = one("kanal");
   return {
-    view: isLeadView(one("ansicht")) ? (one("ansicht") as LeadView) : "leads",
+    mode,
+    view: viewsFor(mode).some((v) => v.value === view) ? (view as LeadView) : DEFAULT_VIEW[mode],
     q: one("q")?.slice(0, 80) ?? null,
     sort: isLeadSort(one("sort")) ? (one("sort") as LeadSort) : null,
     dir: one("dir") === "desc" ? "desc" : "asc",
@@ -74,7 +95,7 @@ export function parseLeadQuery(params: Record<string, string | string[] | undefi
     priority: isPriority(priority) ? priority : null,
     stage: isLeadStage(stage) ? stage : null,
     industry: one("gewerk")?.slice(0, 80) ?? null,
-    source: one("quelle")?.slice(0, 80) ?? null,
+    channel: mode === "mail" ? "mail" : isLeadChannel(channel) ? channel : null,
     owner: owner && /^[0-9a-f-]{36}$/i.test(owner) ? owner : null,
   };
 }
@@ -82,12 +103,12 @@ export function parseLeadQuery(params: Record<string, string | string[] | undefi
 /** Builds a list URL from the current state plus changes; defaults are left out. */
 export function leadListHref(base: string, query: Partial<LeadQuery>, extra: Record<string, string | null> = {}): string {
   const params = new URLSearchParams();
-  if (query.view && query.view !== "leads") params.set("ansicht", query.view);
+  if (query.view && query.view !== DEFAULT_VIEW[query.mode ?? "register"]) params.set("ansicht", query.view);
   if (query.q) params.set("q", query.q);
   if (query.priority) params.set("prio", query.priority);
   if (query.stage) params.set("stufe", query.stage);
   if (query.industry) params.set("gewerk", query.industry);
-  if (query.source) params.set("quelle", query.source);
+  if (query.channel && query.mode !== "mail") params.set("kanal", query.channel);
   if (query.owner) params.set("wer", query.owner);
   if (query.sort) params.set("sort", query.sort);
   if (query.sort && query.dir === "desc") params.set("dir", "desc");
@@ -116,6 +137,8 @@ export type LeadRow = {
   next_step_kind: NextStepKind | null;
   next_step_due: string | null;
   last_activity_at: string | null;
+  last_mailed_on: string | null;
+  channel: LeadChannel | null;
   is_focus: boolean;
   do_not_contact: boolean;
   owner: { name: string } | null;
@@ -123,7 +146,7 @@ export type LeadRow = {
 };
 
 const ROW_COLUMNS =
-  "id, name, status, lead_stage, priority, industry, city, phone, next_step, next_step_kind, next_step_due, last_activity_at, is_focus, do_not_contact, owner:members(name), contacts(name, role, phone, is_primary)";
+  "id, name, status, channel, lead_stage, priority, industry, city, phone, next_step, next_step_kind, next_step_due, last_activity_at, last_mailed_on, is_focus, do_not_contact, owner:members(name), contacts(name, role, phone, is_primary)";
 
 /** Characters that would break a PostgREST `or` filter are dropped from searches. */
 function cleanSearch(q: string): string {
@@ -153,9 +176,23 @@ function applyView(query: Filterable, view: LeadView, today: string): Filterable
       return query.eq("status", "customer");
     case "verloren":
       return query.eq("lead_stage", "lost");
+    case "offen":
+      return query.eq("do_not_contact", false).in("lead_stage", ["new", "contacted"]).is("last_mailed_on", null);
+    case "versendet":
+      return query.eq("do_not_contact", false).not("last_mailed_on", "is", null).in("lead_stage", ["new", "contacted"]);
+    case "rueckmeldung":
+      return query.eq("do_not_contact", false).in("lead_stage", ["meeting", "proposal", "won"]);
+    case "kein-interesse":
+      return query.eq("do_not_contact", false).eq("lead_stage", "lost");
+    case "widerspruch":
+      return query.eq("do_not_contact", true);
     case "alle":
       return query;
   }
+}
+
+function scoped(query: Filterable, mode: ListMode): Filterable {
+  return mode === "mail" ? query.eq("channel", "mail") : query;
 }
 
 async function searchIds(supabase: Supabase, q: string): Promise<string[]> {
@@ -169,7 +206,7 @@ export async function listLeads(query: LeadQuery): Promise<{ rows: LeadRow[]; to
   const today = todayIso();
 
   let builder: Filterable = supabase.from("companies").select(ROW_COLUMNS, { count: "exact" });
-  builder = applyView(builder, query.view, today);
+  builder = applyView(scoped(builder, query.mode), query.view, today);
 
   if (query.q) {
     const q = cleanSearch(query.q);
@@ -184,7 +221,7 @@ export async function listLeads(query: LeadQuery): Promise<{ rows: LeadRow[]; to
   if (query.priority) builder = builder.eq("priority", query.priority);
   if (query.stage) builder = builder.eq("lead_stage", query.stage);
   if (query.industry) builder = builder.eq("industry", query.industry);
-  if (query.source) builder = builder.eq("source", query.source);
+  if (query.channel) builder = builder.eq("channel", query.channel);
   if (query.owner) builder = builder.eq("owner_id", query.owner);
 
   const ascending = query.dir === "asc";
@@ -231,27 +268,26 @@ export async function listLeads(query: LeadQuery): Promise<{ rows: LeadRow[]; to
 }
 
 /** Number of companies in each view, for the tab badges. */
-export async function countLeadViews(): Promise<Record<LeadView, number>> {
+export async function countLeadViews(mode: ListMode): Promise<Partial<Record<LeadView, number>>> {
   const { supabase } = await requireMember();
   const today = todayIso();
   const entries = await Promise.all(
-    LEAD_VIEWS.map(async ({ value }) => {
-      const { count, error } = await applyView(supabase.from("companies").select("id", { count: "exact", head: true }), value, today);
+    viewsFor(mode).map(async ({ value }) => {
+      const base = scoped(supabase.from("companies").select("id", { count: "exact", head: true }), mode);
+      const { count, error } = await applyView(base, value, today);
       if (error) throw error;
       return [value, count ?? 0] as const;
     }),
   );
-  return Object.fromEntries(entries) as Record<LeadView, number>;
+  return Object.fromEntries(entries) as Partial<Record<LeadView, number>>;
 }
 
-/** Distinct trades and sources (e.g. a mailing campaign) for the filter menus. */
-export async function listFilterOptions(): Promise<{ industries: string[]; sources: string[] }> {
+/** Distinct trades for the filter menu. */
+export async function listIndustries(mode: ListMode): Promise<string[]> {
   const { supabase } = await requireMember();
-  const { data, error } = await supabase.from("companies").select("industry, source").limit(5000);
+  const { data, error } = await scoped(supabase.from("companies").select("industry"), mode).not("industry", "is", null).limit(5000);
   if (error) throw error;
-  const distinct = (values: (string | null)[]) =>
-    [...new Set(values.filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, "de"));
-  return { industries: distinct(data.map((d) => d.industry)), sources: distinct(data.map((d) => d.source)) };
+  return [...new Set((data as { industry: string }[]).map((d) => d.industry))].sort((a, b) => a.localeCompare(b, "de"));
 }
 
 // ---------------------------------------------------------------------------
@@ -300,6 +336,8 @@ export type LeadDetail = {
   next_step_kind: NextStepKind | null;
   next_step_due: string | null;
   call_attempts: number;
+  channel: LeadChannel | null;
+  last_mailed_on: string | null;
   is_focus: boolean;
   note: string | null;
   drive_url: string | null;
@@ -311,7 +349,7 @@ export type LeadDetail = {
 };
 
 const DETAIL_COLUMNS =
-  "id, name, status, lead_stage, priority, source, industry, legal_form, size_hint, street, postal_code, city, website, phone, email, lost_reason, do_not_contact, owner_id, next_step, next_step_kind, next_step_due, call_attempts, is_focus, note, drive_url, customer_since, last_activity_at, created_at";
+  "id, name, status, lead_stage, priority, source, industry, legal_form, size_hint, street, postal_code, city, website, phone, email, lost_reason, do_not_contact, owner_id, next_step, next_step_kind, next_step_due, call_attempts, channel, last_mailed_on, is_focus, note, drive_url, customer_since, last_activity_at, created_at";
 
 export async function getLead(id: string): Promise<LeadDetail | null> {
   const { supabase } = await requireMember();
@@ -375,6 +413,7 @@ export async function getCallBoard(): Promise<{ toCall: CallTarget[]; called: Ca
       .select(
         "id, name, lead_stage, priority, industry, city, phone, next_step, next_step_due, call_attempts, owner:members(name), contacts(name, role, phone, is_primary)",
       )
+      .eq("channel", "phone")
       .eq("next_step_kind", "call")
       .eq("do_not_contact", false)
       .neq("status", "inactive")

@@ -119,3 +119,20 @@ export function parseStageChange(body: string | null): { from: LeadStage; to: Le
   const [from, to] = body.split(">");
   return isLeadStage(from) && isLeadStage(to) ? { from, to } : null;
 }
+
+export type LeadChannel = Database["public"]["Enums"]["lead_channel"];
+
+export const LEAD_CHANNELS: LeadChannel[] = ["phone", "mail"];
+
+/** The two separate lead pools, each with its own area in the app. */
+export const LEAD_CHANNEL_LABEL: Record<LeadChannel, string> = {
+  phone: "Anruf-Leads",
+  mail: "E-Rechnung",
+};
+
+export function isLeadChannel(value: unknown): value is LeadChannel {
+  return value === "phone" || value === "mail";
+}
+
+/** Text of the history entry written when a flyer goes out. */
+export const MAILING_NOTE = "Flyer E-Rechnung versendet";

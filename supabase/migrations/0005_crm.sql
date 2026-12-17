@@ -12,12 +12,15 @@ create type public.lead_stage as enum ('new', 'contacted', 'meeting', 'proposal'
 create type public.next_step_kind as enum ('call', 'email', 'meeting', 'other');
 create type public.activity_kind as enum ('note', 'call', 'email', 'letter', 'meeting', 'stage_change');
 create type public.call_outcome as enum ('reached', 'no_answer', 'callback', 'not_interested');
+-- Which lead pool a company belongs to: cold calling or the e-invoice mailing.
+create type public.lead_channel as enum ('phone', 'mail');
 
 -- ---------------------------------------------------------------------------
 -- Companies: CRM fields
 -- ---------------------------------------------------------------------------
 alter table public.companies
   add column lead_stage public.lead_stage not null default 'new',
+  add column channel public.lead_channel,
   add column priority text check (priority in ('A', 'B', 'C')),
   add column source text,
   add column industry text,
@@ -34,12 +37,14 @@ alter table public.companies
   add column do_not_contact boolean not null default false,
   add column next_step_kind public.next_step_kind,
   add column call_attempts integer not null default 0 check (call_attempts >= 0),
+  add column last_mailed_on date,
   add column last_activity_at timestamptz;
 
 -- Existing customers have already been won.
 update public.companies set lead_stage = 'won' where status = 'customer';
 
 create index companies_lead_stage_idx on public.companies (lead_stage);
+create index companies_channel_idx on public.companies (channel);
 create index companies_call_list_idx on public.companies (next_step_due)
   where next_step_kind = 'call';
 create index companies_last_activity_idx on public.companies (last_activity_at);
@@ -114,14 +119,21 @@ $$;
 
 alter table public.activities alter column author_id set default public.current_member_id();
 
--- Every activity refreshes the company's "last contact".
+-- Every activity refreshes the company's "last contact"; letters also the
+-- mailing date shown in the e-invoice list.
 create or replace function public.activities_touch_company()
 returns trigger
 language plpgsql
 as $$
+declare
+  sent_on date := (new.occurred_at at time zone 'Europe/Berlin')::date;
 begin
   update public.companies
-  set last_activity_at = greatest(coalesce(last_activity_at, new.occurred_at), new.occurred_at)
+  set last_activity_at = greatest(coalesce(last_activity_at, new.occurred_at), new.occurred_at),
+      last_mailed_on = case
+        when new.kind = 'letter' then greatest(coalesce(last_mailed_on, sent_on), sent_on)
+        else last_mailed_on
+      end
   where id = new.company_id;
   return new;
 end;
