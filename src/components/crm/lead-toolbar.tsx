@@ -90,7 +90,7 @@ export function LeadToolbar({ industries, groups, members }: { industries: strin
               value={value}
               onChange={(event) => update({ [filter.key]: event.target.value || null })}
               className={`appearance-none rounded-full py-1 pr-7 pl-3 text-[0.8125rem] transition-colors focus:outline-none focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_45%,transparent)] ${
-                value ? "bg-accent text-white" : "bg-paper text-ink shadow-control hover:bg-sheet"
+                value ? "bg-accent text-on-accent" : "bg-paper text-ink shadow-control hover:bg-sheet"
               }`}
             >
               <option value="">{filter.label}</option>

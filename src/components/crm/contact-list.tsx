@@ -49,7 +49,7 @@ export function ContactList({ companyId, contacts }: { companyId: string; contac
                 {contact.role ? <p className="text-xs text-muted">{contact.role}</p> : null}
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {contact.phone ? (
-                    <a href={telHref(contact.phone)} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-white hover:bg-accent-strong">
+                    <a href={telHref(contact.phone)} className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-on-accent hover:bg-accent-strong">
                       <PhoneIcon size={12} />
                       <span className="tabular">{contact.phone}</span>
                     </a>

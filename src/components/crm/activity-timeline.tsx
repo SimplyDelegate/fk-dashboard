@@ -53,7 +53,7 @@ function TimelineItem({ activity }: { activity: Activity }) {
   const stage = activity.kind === "stage_change" ? parseStageChange(activity.body) : null;
   const iconTint =
     activity.kind === "call"
-      ? "bg-accent text-white"
+      ? "bg-accent text-on-accent"
       : activity.kind === "stage_change"
         ? "bg-well text-muted"
         : "bg-paper text-ink-soft shadow-control";

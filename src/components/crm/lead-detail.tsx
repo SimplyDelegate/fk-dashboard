@@ -70,7 +70,7 @@ export function LeadDetailView({ lead, members, groups, today }: { lead: LeadDet
             {lead.group ? (
               <Link
                 href={leadGroupPath(lead.group)}
-                className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.75rem] font-medium text-accent hover:bg-accent hover:text-white"
+                className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.75rem] font-medium text-accent hover:bg-accent hover:text-on-accent"
               >
                 {lead.group.name}
               </Link>

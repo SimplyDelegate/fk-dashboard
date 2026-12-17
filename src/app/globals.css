@@ -6,6 +6,9 @@
  * hairline separators, and Fuchs & Kien burgundy (#800020) as the one accent
  * for actions and selection. Orange-red stays reserved for what is overdue.
  *
+ * In dark mode the roles swap: warm dark surfaces, beige as the light
+ * accent (buttons, selection, links) with burgundy text on it.
+ *
  * Token names are kept from the first design so every page keeps working:
  * canvas = page background, paper = window/panel, sheet = grouped surface,
  * ink = label.
@@ -22,6 +25,7 @@
   --color-accent: #800020;
   --color-accent-strong: #5e0018;
   --color-accent-soft: #f5e5e8;
+  --color-on-accent: #ffffff;
   --color-signal: #d6431c;
   --color-signal-soft: #fbe5dc;
   --color-warn: #b25a00;
@@ -43,11 +47,42 @@
   --shadow-control: 0 0 0 0.5px rgb(60 40 20 / 0.14), 0 1px 1.5px rgb(60 40 20 / 0.08);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #171513;
+    --color-paper: #221f1c;
+    --color-sheet: #2a2622;
+    --color-well: #332e29;
+    --color-ink: #f3f0e8;
+    --color-ink-soft: #cdc5b7;
+    --color-muted: #948b7e;
+    --color-line: #3a3530;
+    --color-accent: #eadfc9;
+    --color-accent-strong: #fbf6ec;
+    --color-accent-soft: rgb(234 223 201 / 0.12);
+    --color-on-accent: #800020;
+    --color-signal: #ff7a52;
+    --color-signal-soft: #3d2219;
+    --color-warn: #f0a548;
+    --color-warn-soft: #3a2a14;
+    --color-ok: #6fcf97;
+    --color-ok-soft: #17301f;
+    --color-violet: #c79bf0;
+    --color-violet-soft: #2d2036;
+    --color-sidebar: rgb(38 34 31 / 0.78);
+    --shadow-window:
+      0 0 0 0.5px rgb(255 245 230 / 0.12), 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 8px 20px -8px rgb(0 0 0 / 0.5);
+    --shadow-panel: 0 0 0 0.5px rgb(255 245 230 / 0.09), 0 6px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-control: 0 0 0 0.5px rgb(255 245 230 / 0.13), 0 1px 1.5px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+  }
+}
+
 @layer base {
   html {
     background: var(--color-canvas);
     color: var(--color-ink);
-    color-scheme: light;
+    color-scheme: light dark;
     accent-color: var(--color-accent);
     -webkit-font-smoothing: antialiased;
     font-size: 15px;
@@ -105,7 +140,7 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-accent text-white shadow-[0_1px_1.5px_rgb(0_0_0/0.12)] hover:bg-accent-strong;
+  @apply btn bg-accent text-on-accent shadow-[0_1px_1.5px_rgb(0_0_0/0.12)] hover:bg-accent-strong;
 }
 
 @utility btn-quiet {
