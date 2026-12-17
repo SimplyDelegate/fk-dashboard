@@ -51,6 +51,7 @@ export type LeadQuery = {
   priority: string | null;
   stage: LeadStage | null;
   industry: string | null;
+  source: string | null;
   owner: string | null;
 };
 
@@ -73,6 +74,7 @@ export function parseLeadQuery(params: Record<string, string | string[] | undefi
     priority: isPriority(priority) ? priority : null,
     stage: isLeadStage(stage) ? stage : null,
     industry: one("gewerk")?.slice(0, 80) ?? null,
+    source: one("quelle")?.slice(0, 80) ?? null,
     owner: owner && /^[0-9a-f-]{36}$/i.test(owner) ? owner : null,
   };
 }
@@ -85,6 +87,7 @@ export function leadListHref(base: string, query: Partial<LeadQuery>, extra: Rec
   if (query.priority) params.set("prio", query.priority);
   if (query.stage) params.set("stufe", query.stage);
   if (query.industry) params.set("gewerk", query.industry);
+  if (query.source) params.set("quelle", query.source);
   if (query.owner) params.set("wer", query.owner);
   if (query.sort) params.set("sort", query.sort);
   if (query.sort && query.dir === "desc") params.set("dir", "desc");
@@ -181,6 +184,7 @@ export async function listLeads(query: LeadQuery): Promise<{ rows: LeadRow[]; to
   if (query.priority) builder = builder.eq("priority", query.priority);
   if (query.stage) builder = builder.eq("lead_stage", query.stage);
   if (query.industry) builder = builder.eq("industry", query.industry);
+  if (query.source) builder = builder.eq("source", query.source);
   if (query.owner) builder = builder.eq("owner_id", query.owner);
 
   const ascending = query.dir === "asc";
@@ -240,12 +244,14 @@ export async function countLeadViews(): Promise<Record<LeadView, number>> {
   return Object.fromEntries(entries) as Record<LeadView, number>;
 }
 
-/** Distinct trades for the filter menu. */
-export async function listIndustries(): Promise<string[]> {
+/** Distinct trades and sources (e.g. a mailing campaign) for the filter menus. */
+export async function listFilterOptions(): Promise<{ industries: string[]; sources: string[] }> {
   const { supabase } = await requireMember();
-  const { data, error } = await supabase.from("companies").select("industry").not("industry", "is", null).limit(2000);
+  const { data, error } = await supabase.from("companies").select("industry, source").limit(5000);
   if (error) throw error;
-  return [...new Set(data.map((d) => d.industry as string))].sort((a, b) => a.localeCompare(b, "de"));
+  const distinct = (values: (string | null)[]) =>
+    [...new Set(values.filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, "de"));
+  return { industries: distinct(data.map((d) => d.industry)), sources: distinct(data.map((d) => d.source)) };
 }
 
 // ---------------------------------------------------------------------------

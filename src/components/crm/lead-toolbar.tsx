@@ -11,7 +11,7 @@ type Option = { value: string; label: string };
  * Search field and filter pop-ups above the list. Every change is written to
  * the URL, so a filtered view can be bookmarked and the back button works.
  */
-export function LeadToolbar({ industries, members }: { industries: string[]; members: Option[] }) {
+export function LeadToolbar({ industries, sources, members }: { industries: string[]; sources: string[]; members: Option[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -57,6 +57,7 @@ export function LeadToolbar({ industries, members }: { industries: string[]; mem
   const filters: { key: string; label: string; options: Option[] }[] = [
     { key: "prio", label: "Priorität", options: PRIORITIES.map((p) => ({ value: p, label: `Prio ${p}` })) },
     { key: "stufe", label: "Stufe", options: LEAD_STAGES.map((s) => ({ value: s, label: LEAD_STAGE_LABEL[s] })) },
+    { key: "quelle", label: "Quelle", options: sources.map((v) => ({ value: v, label: v })) },
     { key: "gewerk", label: "Gewerk", options: industries.map((i) => ({ value: i, label: i })) },
     { key: "wer", label: "Verantwortlich", options: members },
   ];

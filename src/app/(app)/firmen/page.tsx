@@ -15,7 +15,7 @@ import {
   PAGE_SIZE,
   countLeadViews,
   leadListHref,
-  listIndustries,
+  listFilterOptions,
   listLeads,
   parseLeadQuery,
   type LeadQuery,
@@ -56,8 +56,8 @@ export default async function CompaniesPage({ searchParams }: PageProps<"/firmen
 }
 
 async function Toolbar() {
-  const [industries, members] = await Promise.all([listIndustries(), getMembers()]);
-  return <LeadToolbar industries={industries} members={members.map((m) => ({ value: m.id, label: m.name }))} />;
+  const [{ industries, sources }, members] = await Promise.all([listFilterOptions(), getMembers()]);
+  return <LeadToolbar industries={industries} sources={sources} members={members.map((m) => ({ value: m.id, label: m.name }))} />;
 }
 
 async function LeadList({ query }: { query: LeadQuery }) {
@@ -73,7 +73,7 @@ async function LeadList({ query }: { query: LeadQuery }) {
     }),
   );
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const filtered = Boolean(query.q || query.priority || query.stage || query.industry || query.owner);
+  const filtered = Boolean(query.q || query.priority || query.stage || query.industry || query.source || query.owner);
 
   return (
     <>
