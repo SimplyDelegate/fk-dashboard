@@ -9,7 +9,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="grid min-h-dvh place-items-center px-6">
       <div className="w-full max-w-sm">
         <p className="eyebrow">Internes Dashboard</p>
-        <h1 className="mt-3 font-display text-6xl leading-[0.9] tracking-tight">
+        <h1 className="mt-3 font-display text-4xl leading-tight">
           Fuchs <span className="text-signal">&amp;</span>
           <br />
           Kien

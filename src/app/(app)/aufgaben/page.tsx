@@ -117,8 +117,8 @@ async function TaskBoard({ searchParams }: { searchParams: PageProps<"/aufgaben"
         <div className="mt-10 space-y-12">
           {groups.map((group) => (
             <section key={group.key} aria-labelledby={`grp-${group.key}`}>
-              <div className="flex items-baseline justify-between gap-4 border-b border-ink pb-2">
-                <h2 id={`grp-${group.key}`} className="font-display text-2xl leading-tight">
+              <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
+                <h2 id={`grp-${group.key}`} className="font-display text-lg leading-tight">
                   {group.href ? (
                     <Link href={group.href} className="hover:underline">{group.title}</Link>
                   ) : (

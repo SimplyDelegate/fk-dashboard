@@ -52,8 +52,8 @@ export function DashboardView({
 
   return (
     <div className="space-y-16">
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink pb-4">
-        <h1 className="font-display text-5xl leading-none tracking-tight">{monthLabel}</h1>
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
+        <h1 className="font-display text-[1.75rem] leading-tight">{monthLabel}</h1>
         <p className="text-ink-soft">{formatLongDate(today)}</p>
       </header>
 
@@ -61,15 +61,15 @@ export function DashboardView({
 
       <section aria-labelledby="kpi-title">
         <h2 id="kpi-title" className="sr-only">Kennzahlen {monthLabel}</h2>
-        <dl className="grid divide-line sm:grid-cols-3 sm:divide-x">
-          <div className="flex flex-col py-4 sm:pr-8">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          <div className="group-box flex flex-col p-5">
             <dt className="eyebrow">Umsatz {monthName}</dt>
-            <dd className="mt-3 font-display text-6xl leading-none sm:text-7xl tabular">{formatEuro(revenue)}</dd>
+            <dd className="mt-3 font-display text-5xl leading-none tabular">{formatEuro(revenue)}</dd>
             <dd className="mt-4">
               {goal > 0 ? (
                 <>
-                  <div className="h-1 w-full bg-line" aria-hidden="true">
-                    <div className="h-1 bg-ink" style={{ width: `${progress * 100}%` }} />
+                  <div className="h-1 w-full rounded-full bg-line" aria-hidden="true">
+                    <div className="h-1 rounded-full bg-accent" style={{ width: `${progress * 100}%` }} />
                   </div>
                   <p className="mt-2 text-sm text-ink-soft tabular">
                     {Math.round((revenue / goal) * 100)} % von {formatEuro(goal)} Ziel
@@ -82,14 +82,14 @@ export function DashboardView({
               )}
             </dd>
           </div>
-          <div className="flex flex-col border-t border-line py-4 sm:border-t-0 sm:px-8">
+          <div className="group-box flex flex-col p-5">
             <dt className="eyebrow">Neue Kunden</dt>
-            <dd className="mt-3 font-display text-6xl leading-none sm:text-7xl tabular">{newCustomers}</dd>
+            <dd className="mt-3 font-display text-5xl leading-none tabular">{newCustomers}</dd>
             <dd className="mt-4 text-sm text-ink-soft">im {monthName}</dd>
           </div>
-          <div className="flex flex-col border-t border-line py-4 sm:border-t-0 sm:pl-8">
+          <div className="group-box flex flex-col p-5">
             <dt className="eyebrow">Bis Monatsende</dt>
-            <dd className="mt-3 font-display text-6xl leading-none sm:text-7xl tabular">
+            <dd className="mt-3 font-display text-5xl leading-none tabular">
               {remaining.days}
               <span className="ml-2 font-sans text-base text-ink-soft">{remaining.days === 1 ? "Tag" : "Tage"}</span>
             </dd>
@@ -142,8 +142,8 @@ function WorkList({
 }) {
   return (
     <section aria-labelledby={`${id}-title`}>
-      <div className="flex items-baseline justify-between border-b border-ink pb-2">
-        <h2 id={`${id}-title`} className="font-display text-3xl">
+      <div className="flex items-baseline justify-between border-b border-line pb-2">
+        <h2 id={`${id}-title`} className="font-display text-xl">
           {title}
         </h2>
         <p className="text-sm text-muted">{subtitle}</p>

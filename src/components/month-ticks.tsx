@@ -1,6 +1,6 @@
 /**
- * One tick per day of the month: past days in ink, today in signal colour,
- * remaining days as outlines. The signature element of the dashboard.
+ * One tick per day of the month: past days filled, today highlighted,
+ * remaining days in a quiet grey. The signature element of the dashboard.
  */
 export function MonthTicks({ daysInMonth, today }: { daysInMonth: number; today: number }) {
   return (
@@ -13,8 +13,8 @@ export function MonthTicks({ daysInMonth, today }: { daysInMonth: number; today:
       {Array.from({ length: daysInMonth }, (_, i) => {
         const day = i + 1;
         const tone =
-          day < today ? "bg-ink" : day === today ? "bg-signal" : "border border-line bg-transparent";
-        return <span key={day} className={`h-6 ${tone}`} />;
+          day < today ? "bg-ink-soft/30" : day === today ? "bg-accent" : "bg-well";
+        return <span key={day} className={`h-5 rounded-[4px] ${tone} ${day === today ? "ring-2 ring-accent/30" : ""}`} />;
       })}
     </div>
   );

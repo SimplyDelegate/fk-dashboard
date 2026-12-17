@@ -30,7 +30,7 @@ export function DeleteButton({
     <form action={formAction} className="flex flex-col items-start gap-2">
       <input type="hidden" name="id" value={id} />
       <div className="flex items-center gap-3">
-        <SubmitButton className="btn bg-signal text-sheet hover:bg-signal/85" pendingLabel="Löscht …">
+        <SubmitButton className="btn bg-signal text-white hover:bg-signal/85" pendingLabel="Löscht …">
           Wirklich löschen
         </SubmitButton>
         <button type="button" className="btn-quiet" onClick={() => setArmed(false)}>

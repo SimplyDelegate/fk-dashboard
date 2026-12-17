@@ -9,6 +9,55 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      activities: {
+        Row: {
+          author_id: string | null;
+          body: string | null;
+          call_outcome: Database["public"]["Enums"]["call_outcome"] | null;
+          company_id: string;
+          created_at: string;
+          id: string;
+          kind: Database["public"]["Enums"]["activity_kind"];
+          occurred_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body?: string | null;
+          call_outcome?: Database["public"]["Enums"]["call_outcome"] | null;
+          company_id: string;
+          created_at?: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["activity_kind"];
+          occurred_at?: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string | null;
+          call_outcome?: Database["public"]["Enums"]["call_outcome"] | null;
+          company_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["activity_kind"];
+          occurred_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activities_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activities_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       deadlines: {
         Row: {
           created_at: string;
@@ -53,6 +102,25 @@ export type Database = {
       };
       companies: {
         Row: {
+          call_attempts: number;
+          channel: Database["public"]["Enums"]["lead_channel"] | null;
+          city: string | null;
+          do_not_contact: boolean;
+          email: string | null;
+          industry: string | null;
+          last_activity_at: string | null;
+          last_mailed_on: string | null;
+          lead_stage: Database["public"]["Enums"]["lead_stage"];
+          legal_form: string | null;
+          lost_reason: string | null;
+          next_step_kind: Database["public"]["Enums"]["next_step_kind"] | null;
+          phone: string | null;
+          postal_code: string | null;
+          priority: string | null;
+          size_hint: string | null;
+          source: string | null;
+          street: string | null;
+          website: string | null;
           contact_email: string | null;
           contact_name: string | null;
           created_at: string;
@@ -70,6 +138,25 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          call_attempts?: number;
+          channel?: Database["public"]["Enums"]["lead_channel"] | null;
+          city?: string | null;
+          do_not_contact?: boolean;
+          email?: string | null;
+          industry?: string | null;
+          last_activity_at?: string | null;
+          last_mailed_on?: string | null;
+          lead_stage?: Database["public"]["Enums"]["lead_stage"];
+          legal_form?: string | null;
+          lost_reason?: string | null;
+          next_step_kind?: Database["public"]["Enums"]["next_step_kind"] | null;
+          phone?: string | null;
+          postal_code?: string | null;
+          priority?: string | null;
+          size_hint?: string | null;
+          source?: string | null;
+          street?: string | null;
+          website?: string | null;
           contact_email?: string | null;
           contact_name?: string | null;
           created_at?: string;
@@ -86,6 +173,25 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          call_attempts?: number;
+          channel?: Database["public"]["Enums"]["lead_channel"] | null;
+          city?: string | null;
+          do_not_contact?: boolean;
+          email?: string | null;
+          industry?: string | null;
+          last_activity_at?: string | null;
+          last_mailed_on?: string | null;
+          lead_stage?: Database["public"]["Enums"]["lead_stage"];
+          legal_form?: string | null;
+          lost_reason?: string | null;
+          next_step_kind?: Database["public"]["Enums"]["next_step_kind"] | null;
+          phone?: string | null;
+          postal_code?: string | null;
+          priority?: string | null;
+          size_hint?: string | null;
+          source?: string | null;
+          street?: string | null;
+          website?: string | null;
           contact_email?: string | null;
           contact_name?: string | null;
           created_at?: string;
@@ -107,6 +213,54 @@ export type Database = {
             columns: ["owner_id"];
             isOneToOne: false;
             referencedRelation: "members";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contacts: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          email: string | null;
+          id: string;
+          is_primary: boolean;
+          name: string | null;
+          phone: string | null;
+          role: string | null;
+          salutation: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          email?: string | null;
+          id?: string;
+          is_primary?: boolean;
+          name?: string | null;
+          phone?: string | null;
+          role?: string | null;
+          salutation?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          email?: string | null;
+          id?: string;
+          is_primary?: boolean;
+          name?: string | null;
+          phone?: string | null;
+          role?: string | null;
+          salutation?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contacts_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
             referencedColumns: ["id"];
           },
         ];
@@ -313,11 +467,17 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      current_member_id: { Args: Record<PropertyKey, never>; Returns: string };
       is_member: { Args: Record<PropertyKey, never>; Returns: boolean };
       local_today: { Args: Record<PropertyKey, never>; Returns: string };
     };
     Enums: {
+      activity_kind: "note" | "call" | "email" | "letter" | "meeting" | "stage_change";
+      call_outcome: "reached" | "no_answer" | "callback" | "not_interested";
       company_status: "lead" | "customer" | "inactive";
+      lead_channel: "phone" | "mail";
+      lead_stage: "new" | "contacted" | "meeting" | "proposal" | "won" | "lost";
+      next_step_kind: "call" | "email" | "meeting" | "other";
       project_status: "planned" | "active" | "waiting" | "done";
     };
     CompositeTypes: {
@@ -449,7 +609,12 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      activity_kind: ["note", "call", "email", "letter", "meeting", "stage_change"],
+      call_outcome: ["reached", "no_answer", "callback", "not_interested"],
       company_status: ["lead", "customer", "inactive"],
+      lead_channel: ["phone", "mail"],
+      lead_stage: ["new", "contacted", "meeting", "proposal", "won", "lost"],
+      next_step_kind: ["call", "email", "meeting", "other"],
       project_status: ["planned", "active", "waiting", "done"],
     },
   },

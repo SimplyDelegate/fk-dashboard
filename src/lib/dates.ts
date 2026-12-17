@@ -158,3 +158,44 @@ export function formatWeekdayDate(iso: string, today: string): string {
   const formatter = iso.slice(0, 4) === today.slice(0, 4) ? weekdayDate : weekdayDateWithYear;
   return formatter.format(isoToUtcDate(iso));
 }
+
+const dayOfTimestamp = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const timeOfTimestamp = new Intl.DateTimeFormat("de-DE", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** Calendar day (YYYY-MM-DD, Berlin) of a timestamp from the database. */
+export function dayOf(timestamp: string): string {
+  return dayOfTimestamp.format(new Date(timestamp));
+}
+
+/** "14:05" in Berlin time. */
+export function formatTime(timestamp: string): string {
+  return timeOfTimestamp.format(new Date(timestamp));
+}
+
+/** "heute", "gestern", "vor 5 Tagen", "vor 3 Wochen", "vor 4 Monaten". */
+export function formatAgo(timestamp: string, today: string): string {
+  const days = daysBetween(dayOf(timestamp), today);
+  if (days <= 0) return "heute";
+  if (days === 1) return "gestern";
+  if (days < 14) return `vor ${days} Tagen`;
+  if (days < 60) return `vor ${Math.round(days / 7)} Wochen`;
+  const months = Math.round(days / 30);
+  return months < 12 ? `vor ${months} Monaten` : `vor über ${Math.floor(months / 12)} Jahr${months >= 24 ? "en" : ""}`;
+}
+
+/** Day heading in a history list: "Heute", "Gestern" or "Mo., 14. Dez.". */
+export function formatDayHeading(day: string, today: string): string {
+  if (day === today) return "Heute";
+  if (day === addDays(today, -1)) return "Gestern";
+  return formatWeekdayDate(day, today);
+}

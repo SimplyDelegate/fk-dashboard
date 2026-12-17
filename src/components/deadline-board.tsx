@@ -20,8 +20,8 @@ export function DeadlineBoard({
 
   return (
     <section aria-labelledby="termine-title">
-      <div className="flex items-baseline justify-between gap-4 border-b border-ink pb-2">
-        <h2 id="termine-title" className="font-display text-3xl">Termine</h2>
+      <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
+        <h2 id="termine-title" className="font-display text-xl">Termine</h2>
         <p className="text-sm text-muted tabular">
           {overdue > 0 ? <span className="font-medium text-signal">{overdue} überfällig</span> : null}
           {overdue > 0 ? <span className="hidden sm:inline"> · </span> : null}

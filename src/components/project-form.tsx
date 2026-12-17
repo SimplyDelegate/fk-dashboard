@@ -43,7 +43,7 @@ export function ProjectForm({
 
       <div className="field md:col-span-2">
         <label htmlFor="name" className="label">Projektname</label>
-        <input id="name" name="name" className="input font-display text-3xl" defaultValue={project?.name ?? ""} placeholder="Ohne Titel" />
+        <input id="name" name="name" className="input text-xl font-semibold" defaultValue={project?.name ?? ""} placeholder="Ohne Titel" />
       </div>
 
       <div className="field">
@@ -91,7 +91,7 @@ export function ProjectForm({
           <input id="next_step_due" name="next_step_due" type="date" className="input tabular" defaultValue={project?.next_step_due ?? ""} />
         </div>
         <label className="flex items-start gap-3 md:col-span-2">
-          <input type="checkbox" name="is_focus" defaultChecked={project?.is_focus} className="mt-1 size-4 accent-signal" />
+          <input type="checkbox" name="is_focus" defaultChecked={project?.is_focus} className="mt-1 size-4" />
           <span>
             <span className="block text-sm font-medium">Im Fokus</span>
             <span className="block text-sm text-muted">Maximal drei Fokus-Einträge pro Person. Fertige Projekte fallen automatisch raus.</span>

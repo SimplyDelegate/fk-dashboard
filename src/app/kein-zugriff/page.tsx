@@ -8,7 +8,7 @@ export default function NoAccessPage() {
     <main className="grid min-h-dvh place-items-center px-6">
       <div className="w-full max-w-md">
         <p className="eyebrow">Kein Zugriff</p>
-        <h1 className="mt-3 font-display text-5xl leading-none tracking-tight">Dieses Konto ist nicht freigeschaltet.</h1>
+        <h1 className="mt-3 font-display text-[1.75rem] leading-tight">Dieses Konto ist nicht freigeschaltet.</h1>
         <p className="mt-5 text-ink-soft">
           Das Dashboard ist nur für das Team von Fuchs &amp; Kien. Melde dich mit deinem Firmenkonto an oder lass dein Konto freischalten.
         </p>
